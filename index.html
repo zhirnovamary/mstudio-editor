@@ -473,7 +473,7 @@ const PAL=[
  {n:'Шалфей',bg:'#f5f1e8',ink:'#3e4a35',mut:'#8a9a77',acc:'#96a782'},
  {n:'Туман',bg:'#f4f0e7',ink:'#2f3a46',mut:'#8c9dad',acc:'#8c9dad'},
  {n:'Черника',bg:'#fbfaf6',ink:'#3d4160',mut:'#8c92ac',acc:'#8c92ac'}];
-const CROLES=[['bg','Фон'],['ink','Текст'],['mut','Подписи'],['acc','Линии']];
+const CROLES=[['bg','Фон'],['head','Заголовок'],['ink','Основной'],['mut','Подписи'],['acc','Линии']];
 const PAPER_MODES=[['none','Нет'],['source-over','Обычный'],['multiply','Умножение'],['screen','Экран'],['overlay','Перекрытие']];
 const PAPER_LAYERS=[['bg','На фон'],['top','Поверх всего']];
 function hexToRgba(h,a){
@@ -1379,7 +1379,7 @@ function capOff(css,fs,lh){let m=MET[css];if(!m){mc.font=`400 100px ${css}`;cons
  return Math.round((lh-(m.A+m.D))*fs/2+(m.A-m.C)*fs)}
 
 function slideHTML(sl,i,ed){
- const G=geo(),C=sl.inv?Object.assign({},S.col,{bg:S.col.ink,ink:S.col.bg,acc:S.col.acc===S.col.ink?S.col.bg:S.col.acc}):S.col,els=[...lay(S.sys,sl.lay),...Object.entries(sl.photoBoxes||{}).map(([key,box])=>({k:'img',s:Number(key.slice(3)),c:box.c,r:box.r}))],tr=Math.min(0,S.tr)/100+'em',SH=style('h'),ST=style('t'),SC=style('c');
+ const G=geo(),headRaw=S.col.head||S.col.ink,C=sl.inv?Object.assign({},S.col,{bg:S.col.ink,ink:S.col.bg,head:headRaw===S.col.ink?S.col.bg:headRaw,acc:S.col.acc===S.col.ink?S.col.bg:S.col.acc}):Object.assign({},S.col,{head:headRaw}),els=[...lay(S.sys,sl.lay),...Object.entries(sl.photoBoxes||{}).map(([key,box])=>({k:'img',s:Number(key.slice(3)),c:box.c,r:box.r}))],tr=Math.min(0,S.tr)/100+'em',SH=style('h'),ST=style('t'),SC=style('c');
  function storyTextPadding(R){
   if(!G.F.safeMargins || !S.storySafe || !S.hf)return '';
   const band=Math.ceil(S.cap*1.45)+Math.max(S.g,18);
@@ -1430,7 +1430,7 @@ function slideHTML(sl,i,ed){
   if(e.k==='rule'){const key='rule'+(rn++);if(S.rule==='none'||hid[key])continue;const c=e.c||[0,1];const R=mirrorBox(sl,G,rect(G,c,[0,1]));const lineY=rect(G,c,[e.r,e.r+.01]).y-G.gap/2;const y=(sl.mirY?G.F.h-lineY:lineY)-1;
    o+=`<div class="el hit${pk(key)}" data-k="${key}" style="left:${R.x}px;top:${y-12}px;width:${R.w}px;height:24px"><div style="margin-top:12px;border-top:2px ${S.rule} ${C.acc};opacity:.6"></div></div>`;continue}
   if(hid[e.f||(e.k==='t'?'body':'title')])continue;
-  let R,fs,st,lh,f,col=e.inv?'#ffffff':C.ink,extra='';
+  let R,fs,st,lh,f,col=e.inv?'#ffffff':(e.k==='t'?C.ink:C.head),extra='',tRole=e.k==='cap'?'cap':e.k==='t'?'body':'head';
   if(e.k==='cap'){f=e.f;fs=S.cap;st=SC;lh=1.35;col=e.inv?'#fff':C.mut;
    if(e.a!=null&&imgs[e.a]){const I=imgs[e.a],X=rect(G,e.c,[0,.1]);R={x:X.x,y:I.y+I.h+10,w:X.w,h:fs*3}}else R=rect(G,e.c,e.r);
    extra=S.caps?'text-transform:uppercase;letter-spacing:.02em;':''}
@@ -1448,10 +1448,10 @@ function slideHTML(sl,i,ed){
   const mt=v==='flex-start'&&e.a==null?-capOff(st.ff,fs,lh):0;
   const rot=sl.textRotate?.[f]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[f]);
   const colVal=sl.textColor?.[f]||col;
-  o+=`<div class="el tb${pk(f)}" data-k="${f}" ${rot?`data-rot="${rot}"`:''} ${e.k==='cap'?'data-caption':''} data-min-rows="${minRows(f)}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;${storyTextPadding(R)}${cardInset}justify-content:${v};${rotCss}"><div ${ed?`spellcheck="false"`:''} data-f="${f}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${colVal};text-align:${align(f,defAl)};margin-top:${rot?0:mt}px;${innerRot}${extra}${caseCss}">${formatted(f==='blog'?(sl.f.blog??S.nick):sl.f[f],sl.underlines?.[f],sl.italics?.[f])}</div></div>`}
+  o+=`<div class="el tb${pk(f)}" data-k="${f}" data-role="${tRole}" ${rot?`data-rot="${rot}"`:''} ${e.k==='cap'?'data-caption':''} data-min-rows="${minRows(f)}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;${storyTextPadding(R)}${cardInset}justify-content:${v};${rotCss}"><div ${ed?`spellcheck="false"`:''} data-f="${f}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${colVal};text-align:${align(f,defAl)};margin-top:${rot?0:mt}px;${innerRot}${extra}${caseCss}">${formatted(f==='blog'?(sl.f.blog??S.nick):sl.f[f],sl.underlines?.[f],sl.italics?.[f])}</div></div>`}
  /* дополнительные текстовые блоки и подписи */
- (sl.x||[]).forEach((x,j)=>{const key='x'+j,R=mirrorBox(sl,G,rect(G,[x.c[0]/S.cols,x.c[1]/S.cols],[x.r[0]/S.rows,x.r[1]/S.rows])),cap=x.k==='cap',head=x.k==='h'||x.k==='h2',st=cap?SC:head?SH:ST,fs=x.fs||(cap?S.cap:head?(x.k==='h2'?Math.round(S.h*.72):hpx(i)):S.t),lh=cap?1.35:head?S.hlead:S.lead,xv=sl.valign?.[key]||x.justify||'flex-start',rot=sl.textRotate?.[key]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[key]),indentCss=cap?'':head?indentCssFor(S.hindent):indentCssFor(S.indent),cleanXcss=x.css?String(x.css).replace(/(^|;)\s*color\s*:[^;]+/gi,''):'',xCol=sl.textColor?.[key]||x.color||(x.inv?C.bg:cap?C.mut:C.ink);
-  o+=`<div class="el tb${pk(key)}" data-k="${key}" ${rot?`data-rot="${rot}"`:''} ${cap?'data-caption':''} data-min-rows="${x.minRows||1}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;justify-content:${esc(xv)};${rotCss}${x.css?'padding:'+esc(x.padding)+';':storyTextPadding(R)}"><div ${ed?`spellcheck="false"`:''} data-f="x:${j}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${xCol};margin-top:${rot?0:xv==='flex-start'?-capOff(st.ff,fs,lh):0}px;${innerRot}${(cap&&S.caps)||(head&&S.hcaps)?'text-transform:uppercase;letter-spacing:.02em;':`letter-spacing:${tr};`}${indentCss};${esc(cleanXcss)};color:${xCol};${sl.textAlign?.[key]?'text-align:'+align(key,'left')+';':x.al?'text-align:'+esc(x.al)+';':''}${caseCss}">${formatted(x.text,x.underlines?.text,x.italics?.text)}</div></div>`});
+ (sl.x||[]).forEach((x,j)=>{const key='x'+j,R=mirrorBox(sl,G,rect(G,[x.c[0]/S.cols,x.c[1]/S.cols],[x.r[0]/S.rows,x.r[1]/S.rows])),cap=x.k==='cap',head=x.k==='h'||x.k==='h2',st=cap?SC:head?SH:ST,fs=x.fs||(cap?S.cap:head?(x.k==='h2'?Math.round(S.h*.72):hpx(i)):S.t),lh=cap?1.35:head?S.hlead:S.lead,xv=sl.valign?.[key]||x.justify||'flex-start',rot=sl.textRotate?.[key]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[key]),indentCss=cap?'':head?indentCssFor(S.hindent):indentCssFor(S.indent),cleanXcss=x.css?String(x.css).replace(/(^|;)\s*color\s*:[^;]+/gi,''):'',xCol=sl.textColor?.[key]||x.color||(x.inv?C.bg:cap?C.mut:head?C.head:C.ink),xRole=cap?'cap':head?'head':'body';
+  o+=`<div class="el tb${pk(key)}" data-k="${key}" data-role="${xRole}" ${rot?`data-rot="${rot}"`:''} ${cap?'data-caption':''} data-min-rows="${x.minRows||1}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;justify-content:${esc(xv)};${rotCss}${x.css?'padding:'+esc(x.padding)+';':storyTextPadding(R)}"><div ${ed?`spellcheck="false"`:''} data-f="x:${j}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${xCol};margin-top:${rot?0:xv==='flex-start'?-capOff(st.ff,fs,lh):0}px;${innerRot}${(cap&&S.caps)||(head&&S.hcaps)?'text-transform:uppercase;letter-spacing:.02em;':`letter-spacing:${tr};`}${indentCss};${esc(cleanXcss)};color:${xCol};${sl.textAlign?.[key]?'text-align:'+align(key,'left')+';':x.al?'text-align:'+esc(x.al)+';':''}${caseCss}">${formatted(x.text,x.underlines?.text,x.italics?.text)}</div></div>`});
  if(S.hf&&sl.lay!=='blank'){const hc=inv?'#ffffff':C.mut,hs=`font-family:${SC.ff};font-weight:${SC.fw};font-style:${SC.fst};font-size:${S.cap}px;color:${hc};${S.caps?'text-transform:uppercase;letter-spacing:.02em;':''}`;const n=S.slides.length;
   const safe=S.storySafe && G.F.safeMargins, w=G.w, labelY=safe?G.y0:S.m;
   const labelHeight=safe?Math.ceil(S.cap*1.45):Math.round(S.cap*1.3);
@@ -1811,13 +1811,24 @@ $('b-layers').onclick=()=>{
  const slide=S.slides[S.cur];
  const layers=[...frame.querySelectorAll(':is(.tb,.ph,.shape)[data-k]')].reverse();
  if(!layers.length)return toast('На слайде нет слоев');
- const labelOf=(layer,i)=>{
-  if(layer.classList.contains('shape'))return 'Подложка'+(layer.dataset.k.startsWith('shape')?' '+layer.dataset.k.slice(5):'');
-  if(layer.dataset.slot!==undefined)return 'Фото '+(Number(layer.dataset.slot)+1);
-  return layer.textContent.trim().slice(0,70)||'Пустое текстовое поле';
+ const layerHtml=(layer)=>{
+  if(layer.classList.contains('shape')){
+   const fill=slide.shapes?.[layer.dataset.k]?.fill||slide.cardFill||(slide.inv?S.col.ink:S.col.bg);
+   const name='Подложка'+(layer.dataset.k.startsWith('shape')?' '+layer.dataset.k.slice(5):'');
+   return `<span class="layer-info"><i class="layer-swatch" style="background:${esc(fill)}"></i><span class="layer-txt">${esc(name)}</span></span>`;
+  }
+  if(layer.dataset.slot!==undefined){
+   const slot=Number(layer.dataset.slot), ph=photos[slide.img[slot]];
+   const thumb=ph?.url?`<i class="layer-thumb" style="background-image:url('${esc(ph.url)}')"></i>`:`<i class="layer-thumb"></i>`;
+   return `<span class="layer-info">${thumb}<span class="layer-txt">Фото ${slot+1}</span></span>`;
+  }
+  const roleMap={head:'Заголовок',body:'Основной',cap:'Подпись',list:'Список'};
+  const role=layer.classList.contains('list')?'list':(layer.dataset.role||(layer.hasAttribute('data-caption')?'cap':'body'));
+  const txt=layer.textContent.trim().slice(0,52)||'Пусто';
+  return `<span class="layer-info"><span class="layer-tag">${roleMap[role]||'Текст'}</span><span class="layer-txt">${esc(txt)}</span></span>`;
  };
  $('mcard').innerHTML='<div class="row layer-header"><b>Слои слайда</b><button class="btn sm" id="layers-close">Закрыть</button></div><div class="layer-list">'+layers.map((layer,i)=>
-  `<div class="layer-row"><span>${esc(labelOf(layer,i))}</span><div class="row" style="gap:4px;flex:none"><button class="btn sm" data-layer="${i}" data-dir="up">Наверх</button><button class="btn sm" data-layer="${i}" data-dir="down">Вниз</button></div></div>`).join('')+'</div>';
+  `<div class="layer-row">${layerHtml(layer)}<div class="row" style="gap:4px;flex:none"><button class="btn sm" data-layer="${i}" data-dir="up">Наверх</button><button class="btn sm" data-layer="${i}" data-dir="down">Вниз</button></div></div>`).join('')+'</div>';
  $('layers-close').onclick=()=>closeLiveDrawer();
  $('mcard').querySelector('.layer-list').onclick=e=>{
   const button=e.target.closest('[data-layer]');
@@ -2199,11 +2210,14 @@ function effectiveColorRole(k){
  if(!inv)return k;
  return k==='bg'?'ink':k==='ink'?'bg':k;
 }
+function colValFor(rk){
+ return rk==='head'?(S.col.head||S.col.ink):S.col[rk];
+}
 function syncPal(){
  $('o-pal').innerHTML=PAL.map((p,i)=>`<button class="palb" data-v="${i}" aria-pressed="${i===S.pal}" title="${esc(p.n)}"><div class="strip4"><i style="background:${p.bg}"></i><i style="background:${p.ink}"></i><i style="background:${p.mut}"></i><i style="background:${p.acc}"></i></div><span>${esc(p.n)}</span></button>`).join('');
- $('o-crole').innerHTML=CROLES.map(([k,l])=>{const rk=effectiveColorRole(k);return `<div class="crole" data-k="${k}">
- <label class="desktop-color"><input type="color" value="${S.col[rk]}" data-k="${k}" aria-label="${l}: любой цвет">${l}</label>
- <button type="button" class="phone-role" aria-pressed="${S.prole===k}"><i style="background:${S.col[rk]}"></i>${l}</button></div>`}).join('');
+ $('o-crole').innerHTML=CROLES.map(([k,l])=>{const rk=effectiveColorRole(k),cv=colValFor(rk);return `<div class="crole" data-k="${k}">
+ <label class="desktop-color"><input type="color" value="${cv}" data-k="${k}" aria-label="${l}: любой цвет">${l}</label>
+ <button type="button" class="phone-role" aria-pressed="${S.prole===k}"><i style="background:${cv}"></i>${l}</button></div>`}).join('');
  syncColorRole();
 }
 function syncColorRole(){
@@ -2220,7 +2234,7 @@ function syncColorRole(){
  }else{
   const rk=effectiveColorRole(S.prole);
   $('phone-color-role').textContent=CROLES.find(([key])=>key===S.prole)[1];
-  $('phone-color').value=S.col[rk];
+  $('phone-color').value=colValFor(rk);
  }
  syncTextColorUI();
 }
@@ -2680,7 +2694,7 @@ $('b-extract').onclick=async()=>{const sl=S.slides[S.cur];const s=S.sel??0;const
   const rLabel=S.prole==='text'?'Выбранный текст':CROLES.find(c=>c[0]===S.prole)[1];
   $('palnote').textContent=`Это главные цвета фото. Нажмите на любой – он станет цветом «${rLabel}». Другую роль выберите выше: Фон, Текст, Подписи, Линии или Выбранный текст.`}catch(_){toast('Не получилось разобрать фото')}};
 $('extract').onclick=e=>{const b=e.target.closest('button');if(!b)return;setColor(b.dataset.h)};
-$('b-inv').onclick=()=>{const c=S.col,o=c.ink;c.ink=c.bg;c.bg=o;if(c.acc===o)c.acc=c.ink;S.pal=-1;commit();syncPal();renderAll();toast('Фон и текст поменялись местами')};
+$('b-inv').onclick=()=>{const c=S.col,o=c.ink;c.ink=c.bg;c.bg=o;if(!c.head||c.head===o)c.head=c.ink;if(c.acc===o)c.acc=c.ink;S.pal=-1;commit();syncPal();renderAll();toast('Фон и текст поменялись местами')};
 /* photos */
 function assign(pi){const sl=S.slides[S.cur];if(!sl.img.length)return toast('На этом макете нет фото');const s=S.sel??0;sl.img[s]=pi;sl.pos[s]={x:50,y:40};commit();renderMain();renderStrip()}
 $('photos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='b-up')return $('file').click();assign(+b.dataset.p)};
@@ -3541,9 +3555,20 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #color-loupe{position:fixed;z-index:15;width:72px;height:72px;pointer-events:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #171717,0 5px 16px #0005}
 .layer-header{justify-content:space-between}
 .layer-list{margin-top:12px}
-.layer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.layer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .layer-row button{flex:none}
-.layer-row span{overflow-wrap:anywhere}
+.layer-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.layer-thumb{width:30px;height:30px;border-radius:6px;background:var(--chip) center/cover no-repeat;border:1px solid var(--line);flex:none;display:inline-block}
+.layer-swatch{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none;display:inline-block}
+.layer-tag{font-size:11px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--chip);color:var(--mut);border:1px solid var(--line);flex:none;white-space:nowrap}
+.layer-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:13px}
+.croles .crole:first-child{grid-column:1 / -1}
+@media(max-width:700px){
+ .flist{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .fbtn{padding:0 9px;height:52px;border-radius:12px}
+ .fbtn b{font-size:15px}
+ .fbtn small{font-size:10px}
+}
 @media(max-width:700px){
  .side>h1,.side>.by{display:none}
  .phone-brand{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.phone-brand .sub{flex-basis:100%}
