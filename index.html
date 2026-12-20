@@ -266,10 +266,11 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
 .sl .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55))}
 </style>
 <main class="main">
-  <header class="phone-brand">  <h1>Онлайн-редактор</h1><p class="by">by <a href="https://instagram.com/zhirnova.mary" target="_blank" rel="noopener">zhirnova.mary</a></p>
+  <header class="phone-brand">  <h1>Онлайн-редактор</h1><p class="by">by <a href="https://instagram.com/zhirnova.mary" target="_blank" rel="noopener">zhirnova.mary</a></p><span class="phone-brand-acts"><button type="button" class="pb-chip" id="phone-grid-pill" aria-pressed="true">Сетка</button><button type="button" class="pb-chip" id="phone-tip-toggle" aria-label="Как пользоваться">?</button></span>
   <p class="sub">Соберите карусель из своих фото и текстов и сохраните готовые слайды. Черновик сохраняется в браузере, а готовый стиль лучше сохранить в скилл.</p></header>
+  <div class="phone-start-tip" id="phone-start-tip" hidden><span>Нажмите на фото, чтобы заменить или кадрировать · Нажмите на текст, чтобы написать свой</span><button type="button" id="phone-tip-close" aria-label="Скрыть подсказку">✕</button></div>
   <nav class="phone-nav" aria-label="Инструменты редактора"><button class="btn" data-panel="settings" aria-expanded="false">Настройки</button><button class="btn" data-panel="layouts" aria-expanded="false">Макет</button><button class="btn" data-panel="add" aria-expanded="false">Добавить</button><button class="btn" data-panel="export" aria-expanded="false">Скачать</button><button class="btn" id="phone-preview" aria-label="Превью карусели и сторис" title="Превью"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8C3 4.8 5.4 3.5 8 3.5C10.6 3.5 13 4.8 14.5 8C13 11.2 10.6 12.5 8 12.5C5.4 12.5 3 11.2 1.5 8Z" stroke="currentColor" stroke-width="1.35"/><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.35"/></svg></button><button class="btn" id="phone-grid-top" aria-pressed="true" aria-label="Показать сетку" title="Сетка"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 1.5V14.5M10 1.5V14.5M1.5 6H14.5M1.5 10H14.5" stroke="currentColor" stroke-width="1.2"/></svg></button><button class="btn" id="phone-undo" aria-label="Отменить действие" title="Отменить">↶</button></nav>
-  <div class="phone-quick" id="phone-quick" hidden><button class="btn sm dark" id="pq-fx" hidden>Эффекты</button><button class="btn sm" id="pq-fit" hidden>Целиком</button><button class="btn sm dark" id="pq-edit" hidden>Редактировать</button><button class="btn sm" id="pq-align" hidden>Вид</button><button class="btn sm" id="pq-word" hidden>Текст</button><label class="btn sm" id="pq-tcol-wrap" hidden>Цвет <input type="color" id="pq-tcol" aria-label="Цвет выбранного текста"></label><button class="btn sm" id="pq-tcol-reset" hidden>Сброс</button><button class="btn sm" id="pq-shape" hidden>Градиент</button><button class="btn sm" id="pq-copy" hidden>Копировать</button><button class="btn sm dark" id="pq-paste" hidden>Вставить</button><button class="btn sm" id="phone-del">Удалить</button><button class="btn sm" id="phone-deselect">Готово</button></div>
+  <div class="phone-quick" id="phone-quick" hidden><button class="btn sm dark" id="pq-replace" hidden>Заменить фото</button><input id="replace-photo-file" type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" hidden><button class="btn sm" id="pq-crop" hidden>Кадр</button><button class="btn sm" id="pq-fx" hidden>Эффекты</button><button class="btn sm" id="pq-fit" hidden>Целиком</button><button class="btn sm dark" id="pq-edit-text" hidden>Править</button><button class="btn sm dark" id="pq-edit" hidden>Редактировать</button><button class="btn sm" id="pq-align" hidden>Вид</button><button class="btn sm" id="pq-word" hidden>Слово</button><label class="btn sm" id="pq-tcol-wrap" hidden>Цвет <input type="color" id="pq-tcol" aria-label="Цвет выбранного текста"></label><button class="btn sm" id="pq-tcol-reset" hidden>Сброс</button><button class="btn sm" id="pq-shape" hidden>Градиент</button><button class="btn sm" id="pq-copy" hidden>Копировать</button><button class="btn sm dark" id="pq-paste" hidden>Вставить</button><button class="btn sm" id="phone-del">Удалить</button><button class="btn sm" id="phone-deselect">Готово</button></div>
   <div class="top">
     <div class="top-main">
       <div class="opts" id="o-lay"></div>
@@ -2117,7 +2118,7 @@ function togglePhotoFit(){
 }
 if($('b-fit'))$('b-fit').onclick=togglePhotoFit;
 if($('pq-fit'))$('pq-fit').onclick=togglePhotoFit;
-function syncPick(){syncShapes();$('b-align').hidden=!selectedTextLayer();$('b-copy').hidden=!S.pick||S.pick==='shade';$('b-paste').hidden=!elementClipboard;const sl=S.slides[S.cur],n=Object.keys(sl.hide||{}).length;$('b-hide').hidden=$('b-hideall').hidden=!S.pick;$('b-hideall').hidden=!S.pick||!!sl.shapes?.[S.pick];$('b-word').hidden=!frame.querySelector('.tb.pick [data-f]')&&!Array.from(frame.querySelectorAll('.tb')).some(b=>b.dataset.k===S.pick&&b.querySelector('[data-f]'));const isHf=!!frame.querySelector('.hk[data-hf][data-k="'+CSS.escape(S.pick||'')+'"]');$('b-hf-edit').hidden=!isHf;const isImg=!!S.pick?.startsWith('img'),isShp=!!selectedShape();const imgContain=isImg?isPhotoContain(sl,Number(S.pick.slice(3))):false;$('b-fx').hidden=!isImg;if($('b-fit')){$('b-fit').hidden=!isImg;$('b-fit').setAttribute('aria-pressed',String(imgContain));$('b-fit').textContent=imgContain?'Заполнить рамку':'Вписать целиком'}$('b-fullwidth').hidden=!isImg&&!isShp;$('b-fullwidth').textContent=isShp?'На весь экран':'Фото на всю ширину';$('b-xinv').hidden=!(S.pick&&/^x\d/.test(S.pick));$('b-unhide').hidden=!n;$('b-unhide').textContent=`Вернуть удалённое (${n})`;const pq=$('phone-quick');if(pq){pq.hidden=!S.pick&&!elementClipboard;$('pq-fx').hidden=!isImg;if($('pq-fit')){$('pq-fit').hidden=!isImg;$('pq-fit').setAttribute('aria-pressed',String(imgContain))}$('pq-edit').hidden=!isHf;$('pq-align').hidden=$('pq-word').hidden=!selectedTextLayer();$('pq-shape').hidden=!isShp;$('pq-copy').hidden=!S.pick||S.pick==='shade';$('pq-paste').hidden=!elementClipboard;$('phone-del').hidden=$('phone-deselect').hidden=!S.pick}const sb=$('sel-bar');if(sb)sb.hidden=!S.pick&&!elementClipboard;syncTextColorUI()}
+function syncPick(){syncShapes();$('b-align').hidden=!selectedTextLayer();$('b-copy').hidden=!S.pick||S.pick==='shade';$('b-paste').hidden=!elementClipboard;const sl=S.slides[S.cur],n=Object.keys(sl.hide||{}).length;$('b-hide').hidden=$('b-hideall').hidden=!S.pick;$('b-hideall').hidden=!S.pick||!!sl.shapes?.[S.pick];$('b-word').hidden=!frame.querySelector('.tb.pick [data-f]')&&!Array.from(frame.querySelectorAll('.tb')).some(b=>b.dataset.k===S.pick&&b.querySelector('[data-f]'));const isHf=!!frame.querySelector('.hk[data-hf][data-k="'+CSS.escape(S.pick||'')+'"]');$('b-hf-edit').hidden=!isHf;const isImg=!!S.pick?.startsWith('img'),isShp=!!selectedShape();const imgContain=isImg?isPhotoContain(sl,Number(S.pick.slice(3))):false;$('b-fx').hidden=!isImg;if($('b-fit')){$('b-fit').hidden=!isImg;$('b-fit').setAttribute('aria-pressed',String(imgContain));$('b-fit').textContent=imgContain?'Заполнить рамку':'Вписать целиком'}$('b-fullwidth').hidden=!isImg&&!isShp;$('b-fullwidth').textContent=isShp?'На весь экран':'Фото на всю ширину';$('b-xinv').hidden=!(S.pick&&/^x\d/.test(S.pick));$('b-unhide').hidden=!n;$('b-unhide').textContent=`Вернуть удалённое (${n})`;const pq=$('phone-quick');if(pq){const canEditTxt=!!frame.querySelector('.tb[data-k="'+CSS.escape(S.pick||'')+'"] [data-f]');pq.hidden=!S.pick&&!elementClipboard;if($('pq-replace'))$('pq-replace').hidden=!isImg;if($('pq-crop'))$('pq-crop').hidden=!isImg;$('pq-fx').hidden=!isImg;if($('pq-fit')){$('pq-fit').hidden=!isImg;$('pq-fit').setAttribute('aria-pressed',String(imgContain))}if($('pq-edit-text'))$('pq-edit-text').hidden=!canEditTxt;$('pq-edit').hidden=!isHf;$('pq-align').hidden=$('pq-word').hidden=!selectedTextLayer();$('pq-shape').hidden=!isShp;$('pq-copy').hidden=!S.pick||S.pick==='shade';$('pq-paste').hidden=!elementClipboard;$('phone-del').hidden=$('phone-deselect').hidden=!S.pick}const sb=$('sel-bar');if(sb)sb.hidden=!S.pick&&!elementClipboard;syncTextColorUI()}
 function hideEl(all){const k=S.pick;if(!k)return;commit();
  if(S.slides[S.cur].shapes?.[k]){
   delete S.slides[S.cur].shapes[k];S.pick=null;commit();renderAll();return;
@@ -2411,6 +2412,7 @@ function syncGrid(){
  $('c-grid').checked=S.grid;
  $('phone-grid').setAttribute('aria-pressed',String(S.grid));
  if($('phone-grid-top'))$('phone-grid-top').setAttribute('aria-pressed',String(S.grid));
+ if($('phone-grid-pill'))$('phone-grid-pill').setAttribute('aria-pressed',String(S.grid));
 }
 function setGrid(visible){
  S.grid=visible;
@@ -2420,6 +2422,7 @@ function setGrid(visible){
 $('c-grid').onchange=e=>setGrid(e.target.checked);
 $('phone-grid').onclick=()=>setGrid(!S.grid);
 if($('phone-grid-top'))$('phone-grid-top').onclick=()=>setGrid(!S.grid);
+if($('phone-grid-pill'))$('phone-grid-pill').onclick=()=>setGrid(!S.grid);
 $('b-open-photos').onclick=()=>{phonePanel('settings');activeSection='Фото и PDF';refreshSections();side.scrollTop=0;requestAnimationFrame(()=>{K=fit();showHandles()})};
 $('b-open-textures').onclick=()=>{phonePanel('settings');activeSection='Текстуры';refreshSections();side.scrollTop=0;requestAnimationFrame(()=>{K=fit();showHandles()})};
 $('c-hf').onchange=e=>{S.hf=e.target.checked;commit();renderAll()};
@@ -3349,7 +3352,37 @@ $('phone-slides-hint').onclick=()=>$('strip').scrollIntoView({behavior:'smooth',
 $('phone-panel-close').onclick=()=>phonePanel('');
 $('phone-del').onclick=()=>{if(S.pick)hideEl(false)};
 $('phone-deselect').onclick=()=>selectOnCanvas(null);
+$('pq-replace').onclick=()=>$('replace-photo-file').click();
+$('replace-photo-file').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';
+ if(!file||!S.pick?.startsWith('img'))return;
+ const slot=Number(S.pick.slice(3)), sl=S.slides[S.cur];
+ let media;
+ try{media=await fileToMediaUrl(file)}catch{toast('Не удалось открыть '+file.name);return}
+ const image=new Image();image.src=media.url;
+ try{await image.decode()}catch{URL.revokeObjectURL(media.url);toast('Не удалось открыть '+file.name);return}
+ if(!S.slides.includes(sl)){URL.revokeObjectURL(media.url);return}
+ sl.img[slot]=photos.push(media)-1;
+ sl.pos[slot]=media.transparent?{x:50,y:50,zoom:1,fit:'contain'}:{x:50,y:50,zoom:1};
+ commit();syncControls();renderAll();toast('Фото заменено');
+};
+$('pq-crop').onclick=()=>{if(S.pick?.startsWith('img'))openCrop(Number(S.pick.slice(3)))};
+$('pq-edit-text').onclick=()=>{
+ const field=frame.querySelector('.tb[data-k="'+CSS.escape(S.pick||'')+'"] [data-f]');
+ if(field)beginTextEdit(field);
+};
 $('pq-fx').onclick=openFxPanel;
+/* Одноразовая подсказка на мобилке при первом входе */
+(function initMobileTip(){
+ const tip=$('phone-start-tip'), closeBtn=$('phone-tip-close'), toggleBtn=$('phone-tip-toggle');
+ if(!tip)return;
+ const key='mstudio_mob_tip_v1';
+ const show=()=>{tip.hidden=false;requestAnimationFrame(()=>{K=fit();showHandles()})};
+ const hide=(persist)=>{tip.hidden=true;if(persist)try{localStorage.setItem(key,'1')}catch(_){};requestAnimationFrame(()=>{K=fit();showHandles()})};
+ try{if(matchMedia('(max-width:700px)').matches && !localStorage.getItem(key))tip.hidden=false;}catch(_){}
+ if(closeBtn)closeBtn.onclick=()=>hide(true);
+ if(toggleBtn)toggleBtn.onclick=()=>tip.hidden?show():hide(true);
+})();
 $('pq-edit').onclick=openHfEdit;
 $('pq-align').onclick=()=>$('b-align').click();
 $('pq-word').onclick=()=>$('b-word').click();
@@ -3563,7 +3596,14 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .layer-tag{font-size:11px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--chip);color:var(--mut);border:1px solid var(--line);flex:none;white-space:nowrap}
 .layer-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:13px}
 .croles .crole:first-child{grid-column:1 / -1}
+.phone-brand-acts{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.pb-chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:11.5px;line-height:1.3;cursor:pointer;min-height:26px}
+.pb-chip[aria-pressed=true]{background:var(--ink);color:var(--pan);border-color:var(--ink)}
+.phone-start-tip{display:none}
 @media(max-width:700px){
+ .phone-start-tip:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 12px 4px;padding:7px 10px;border-radius:10px;background:var(--chip);border:1px solid var(--line);font-size:11.5px;line-height:1.35;color:var(--mut)}
+ .phone-start-tip button{border:0;background:none;color:var(--mut);font-size:14px;padding:2px 4px;cursor:pointer;flex:none}
+ body[data-panel]:not([data-panel=""]) .phone-start-tip,body.drawer-open .phone-start-tip{display:none!important}
  .flist{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .fbtn{padding:0 9px;height:52px;border-radius:12px}
  .fbtn b{font-size:15px}
