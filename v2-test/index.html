@@ -223,16 +223,41 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
 .mini>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px;color:var(--mut);margin-top:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--pan);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:8;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(15,15,14,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;place-items:center;z-index:20;padding:16px}
 .modal.on{display:grid}
-.modal.live-drawer{background:transparent;pointer-events:none;place-items:center end;padding:16px}
+.modal.live-drawer{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;place-items:center end;padding:16px;z-index:12}
 .modal.live-drawer .card{pointer-events:auto;width:min(320px,92vw);max-height:88vh;box-shadow:0 12px 36px rgba(0,0,0,.18);border:1px solid var(--line)}
 .modal.top-sheet{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px 16px;z-index:20}
-.modal.top-sheet .card{max-width:520px;width:100%;max-height:46svh;padding:14px 16px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-.modal.top-sheet .mob-text-area{width:100%;min-height:112px;max-height:24svh;font:16px/1.45 Manrope,system-ui,sans-serif;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 12px;resize:none;color:var(--ink)}
-.modal.top-sheet .mob-text-area:focus{outline:1.5px solid var(--ink);outline-offset:0}
-.modal.top-sheet #word-input{min-height:78px;max-height:18svh}
-.modal.top-sheet .word-preview{padding:8px 0 0;font-size:14px}
+.modal.top-sheet .card{max-width:520px;width:100%;max-height:48svh;padding:14px 14px 16px;border-radius:16px}
+.modal .note{display:block!important}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dlg-head b,.dlg-head label{font-size:15px;font-weight:500;margin:0;color:var(--ink)}
+.dlg-head-acts{display:flex;align-items:center;gap:6px;flex:none}
+.dlg-msg{margin:8px 0 16px;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.dlg-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.dlg-actions .btn{width:100%}
+.save-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-top:12px}
+.save-actions .btn{width:100%}
+.save-actions .btn-full{grid-column:1 / -1}
+.save-preview{margin:8px 0 4px;display:flex!important;justify-content:center}
+.save-preview img{width:auto!important;max-width:100%;max-height:46dvh;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.1);border:1px solid rgba(21,21,21,.08)}
+.mob-text-area,#word-input,.modal .txt{
+ width:100%;font:16px/1.48 Manrope,system-ui,sans-serif;
+ background:#ffffff;color:var(--ink);
+ border:1px solid rgba(21,21,21,.10);border-radius:12px;
+ padding:11px 13px;resize:none;box-shadow:0 1px 2px rgba(0,0,0,.02);
+ transition:border-color .15s,box-shadow .15s;
+}
+.mob-text-area{min-height:112px;max-height:24svh}
+.mob-text-area:focus,#word-input:focus,.modal .txt:focus{outline:none;border-color:rgba(21,21,21,.28);box-shadow:0 0 0 3px rgba(21,21,21,.05)}
+.modal.top-sheet #word-input{min-height:80px;max-height:18svh}
+.modal .word-preview{padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.45;background:#ffffff;border:1px solid rgba(21,21,21,.07);border-radius:10px}
+.modal.top-sheet .word-preview{font-size:14px}
+@media (prefers-color-scheme:dark){
+ .mob-text-area,#word-input,.modal .txt,.modal .word-preview{background:#242423;border-color:rgba(255,255,255,.10);color:#ececea}
+ .mob-text-area:focus,#word-input:focus,.modal .txt:focus{border-color:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+ .save-preview img{border-color:rgba(255,255,255,.10)}
+}
 @media(max-width:700px){
  .modal.live-drawer{place-items:end center;padding:0}
  .modal.live-drawer .card{width:100%;max-height:38svh;border-radius:16px 16px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.14)}
@@ -1264,7 +1289,7 @@ function wordEditor(){
   prefix.selectNodeContents(field);prefix.setEnd(range.startContainer,range.startOffset);
   start=prefix.toString().length;end=start+range.toString().length;
  }
- $('mcard').innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><label for="word-input" style="margin:0;font-weight:500">Оформление слов</label><div class="row" style="gap:6px"><button id="word-cancel" class="btn sm">Отмена</button><button id="word-save" class="btn sm dark">Готово</button></div></div><div class="row" style="gap:6px;margin-bottom:8px"><button id="word-toggle" class="btn sm"><u>Подчеркнуть</u></button><button id="word-italic" class="btn sm"><em>Курсив</em></button></div><textarea id="word-input"></textarea><div class="note">Выделите слово или фразу выше и нажмите «Подчеркнуть» или «Курсив».</div><div class="word-preview" id="word-preview"></div>';
+ $('mcard').innerHTML='<div class="dlg-head"><label for="word-input">Оформление слов</label><div class="dlg-head-acts"><button type="button" id="word-cancel" class="btn sm">Отмена</button><button type="button" id="word-save" class="btn sm dark">Готово</button></div></div><div class="row" style="gap:6px;margin-bottom:10px"><button type="button" id="word-toggle" class="btn sm"><u>Подчеркнуть</u></button><button type="button" id="word-italic" class="btn sm"><em>Курсив</em></button></div><textarea id="word-input" placeholder="Введите текст…"></textarea><p class="note" style="margin:8px 0 0">Выделите слово или фразу выше и нажмите «Подчеркнуть» или «Курсив».</p><div class="word-preview" id="word-preview"></div>';
  modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const input=$('word-input'),preview=()=>$('word-preview').innerHTML=formatted(value,underlines,italics);
@@ -1298,7 +1323,7 @@ function openMobileTextEditor(tbEl){
  if(isList){
   const owner=sl.copies?.[key]||sl.f, prop=key==='list'?'list':'text';
   const orig=String(owner[prop]||LIST0);
-  $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-weight:500">Список</b><div class="row" style="gap:6px"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Пункт — описание"></textarea><p class="note" style="margin:8px 0 0">Каждая строка — отдельный пункт. Разделитель колонок: « — ».</p>`;
+  $('mcard').innerHTML=`<div class="dlg-head"><b>Список</b><div class="dlg-head-acts"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Пункт — описание"></textarea><p class="note" style="margin:8px 0 0">Каждая строка — отдельный пункт. Разделитель колонок: « — ».</p>`;
   modal.classList.add('on','top-sheet');
   const inp=$('mob-text-input');
   inp.value=orig;
@@ -1322,7 +1347,7 @@ function openMobileTextEditor(tbEl){
  const owner=extra||sl, name=extra?'text':f, fields=extra||sl.f;
  const orig=f==='blog'?(sl.f.blog??S.nick):(fields[name]??'');
  const title=tbEl.dataset.role==='head'?'Заголовок':(tbEl.dataset.role==='cap'||tbEl.hasAttribute('data-caption'))?'Подпись':'Основной текст';
- $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-weight:500">${title}</b><div class="row" style="gap:6px"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Введите текст…"></textarea><p class="note" style="margin:8px 0 0">Выделить отдельные слова курсивом или подчеркиванием можно кнопкой «Слова».</p>`;
+ $('mcard').innerHTML=`<div class="dlg-head"><b>${title}</b><div class="dlg-head-acts"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Введите текст…"></textarea><p class="note" style="margin:8px 0 0">Выделить отдельные слова курсивом или подчеркиванием можно кнопкой «Слова».</p>`;
  modal.classList.add('on','top-sheet');
  const inp=$('mob-text-input');
  inp.value=orig;
@@ -1587,7 +1612,7 @@ function slideHTML(sl,i,ed){
    const R=mirrorBox(sl,G,source);
    const pi=sl.img[e.s],ph=photos[pi],ps=sl.pos[e.s]||{x:50,y:40},fx=sl.fx?.[e.s],blend=fx?.blend&&fx.blend!=='normal'?`mix-blend-mode:${fx.blend};`:'';
    const contain=isPhotoContain(sl,e.s);
-   const bgNone=contain||ph?.transparent||fx?.blend==='multiply'||fx?.blend==='screen'?'background-color:transparent;':'';
+   const bgNone=contain||ph?.transparent||fx?.blend==='multiply'||fx?.blend==='screen'||(fx?.eraser&&fx.eraser!=='none')?'background-color:transparent;':'';
    const isFramed=fx&&['polaroid','film_frame'].includes(fx.effect);
    const cachedUrl=ed&&ph?.url&&fx&&window.EditorialFX?.getCached?window.EditorialFX.getCached(ph.url,{...fx,transparent:ph.transparent,pos:isFramed?ps:null},900):null;
    const drawUrl=cachedUrl||ph?.url;
@@ -1715,7 +1740,7 @@ async function applyPhotoEffects(root,sl,maxDim=900){
   if(!ph?.url)return;
   const contain=isPhotoContain(sl,slot);
   node.style.mixBlendMode=fx?.blend&&fx.blend!=='normal'?fx.blend:'';
-  node.style.backgroundColor=(contain||ph.transparent||fx?.blend==='multiply'||fx?.blend==='screen')?'transparent':'';
+  node.style.backgroundColor=(contain||ph.transparent||fx?.blend==='multiply'||fx?.blend==='screen'||(fx?.eraser&&fx.eraser!=='none'))?'transparent':'';
   const img=node.querySelector('.crop-image');
   if(!img)return;
   if(!fx||!window.EditorialFX.hasActiveFx(fx)){
@@ -2175,7 +2200,9 @@ function openFxPanel(){
     <div class="fx-inline-range"><span>Блюр</span><input type="range" id="fx-bl" min="0" max="10" step="0.5" value="${cur.blur}"><b id="fx-blv">${cur.blur}</b></div>
    </div>
    <div data-mpane="bg" hidden class="fx-bg-compact">
-    <div class="opts fx-strip" id="fx-blend" style="margin-bottom:6px"></div>
+    <div class="lab" style="margin:0 0 4px;font-size:11px">Наложение</div>
+    <div class="opts fx-strip" id="fx-blend" style="margin-bottom:8px"></div>
+    <div class="lab" style="margin:0 0 4px;font-size:11px">Убрать цвет фона</div>
     <div class="opts fx-strip" id="fx-eraser"></div>
     <div id="fx-eraser-opts" ${cur.eraser==='none'?'hidden':''} class="fx-inline-range">
      <label id="fx-ec-wrap" ${cur.eraser==='custom'?'':'hidden'}>Цвет<input type="color" id="fx-ec" value="${cur.eraserColor||'#ffffff'}"></label>
@@ -2312,8 +2339,8 @@ function openHfEdit(){
  const sl=S.slides[S.cur], k=hf.dataset.hf;
  const cur=hf.innerText.replace(/\u00a0/g,' ').trim();
  const labels={hd_label:'Надпись в шапке слева',hd_num:'Нумерация в шапке справа',ft_nick:'Ник в подвале слева',ft_swipe:'Подпись в подвале справа'};
- $('mcard').innerHTML=`<div class="row layer-header"><b>${labels[k]||'Редактировать надпись'}</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="hf-cancel">Отмена</button><button type="button" class="btn sm dark" id="hf-save">Готово</button></div></div>
-  <input class="txt" id="hf-input" type="text" value="${esc(cur)}" style="margin:12px 0 2px">`;
+ $('mcard').innerHTML=`<div class="dlg-head"><b>${labels[k]||'Редактировать надпись'}</b><div class="dlg-head-acts"><button type="button" class="btn sm" id="hf-cancel">Отмена</button><button type="button" class="btn sm dark" id="hf-save">Готово</button></div></div>
+  <input class="txt" id="hf-input" type="text" value="${esc(cur)}" style="margin:4px 0 2px">`;
  modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const inp=$('hf-input');
@@ -2809,15 +2836,15 @@ for(const k of['m','g','h','t','cap','tr','lead','hlead','indent','hindent'])$('
 for(const k of['m','g','h','t','cap','tr','lead','hlead','indent','hindent'])$('r-'+k).addEventListener('change',commit);
 function openConfirmDialog(title,message,okLabel,onOk){
  closeLiveDrawer();
- $('mcard').innerHTML=`<div class="row layer-header"><b>${esc(title)}</b><button type="button" class="btn sm" id="dlg-cancel">Закрыть</button></div><p class="note" style="margin:10px 0 14px;font-size:13.5px;color:var(--ink)">${esc(message)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn sm" id="dlg-no">Отмена</button><button type="button" class="btn sm dark" id="dlg-ok">${esc(okLabel)}</button></div>`;
+ $('mcard').innerHTML=`<div class="dlg-head"><b>${esc(title)}</b></div><p class="dlg-msg">${esc(message)}</p><div class="dlg-actions"><button type="button" class="btn" id="dlg-no">Отмена</button><button type="button" class="btn dark" id="dlg-ok">${esc(okLabel)}</button></div>`;
  modal.classList.add('on');
- const close=()=>modal.classList.remove('on');
- $('dlg-cancel').onclick=$('dlg-no').onclick=close;
+ const close=()=>closeLiveDrawer();
+ $('dlg-no').onclick=close;
  $('dlg-ok').onclick=()=>{close();onOk()};
 }
 function openNumberDialog(title,curVal,min,max,step,onOk){
  closeLiveDrawer();
- $('mcard').innerHTML=`<div class="row layer-header"><b>${esc(title)}</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="num-cancel">Отмена</button><button type="button" class="btn sm dark" id="num-ok">Готово</button></div></div><p class="note" style="margin:6px 0 10px">Допустимый диапазон: ${min} … ${max}</p><input class="txt" id="num-input" type="text" inputmode="decimal" value="${esc(String(curVal))}" style="margin-bottom:2px">`;
+ $('mcard').innerHTML=`<div class="dlg-head"><b>${esc(title)}</b><div class="dlg-head-acts"><button type="button" class="btn sm" id="num-cancel">Отмена</button><button type="button" class="btn sm dark" id="num-ok">Готово</button></div></div><p class="note" style="margin:0 0 8px">Допустимый диапазон: ${min} … ${max}</p><input class="txt" id="num-input" type="text" inputmode="decimal" value="${esc(String(curVal))}">`;
  modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const inp=$('num-input');inp.focus();inp.select();
@@ -2871,7 +2898,7 @@ $('c-varcol').onchange=e=>{S.varCol=e.target.checked};
 function openNickModal(){
  if(modal.classList.contains('on')&&$('nick-modal-input'))return;
  closeLiveDrawer();
- $('mcard').innerHTML=`<div class="row layer-header"><b>Ник в подвале</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="nick-cancel">Отмена</button><button type="button" class="btn sm dark" id="nick-save">Готово</button></div></div><input class="txt" id="nick-modal-input" type="text" value="${esc(S.nick)}" placeholder="@ваш.блог" style="margin:12px 0 2px">`;
+ $('mcard').innerHTML=`<div class="dlg-head"><b>Ник в подвале</b><div class="dlg-head-acts"><button type="button" class="btn sm" id="nick-cancel">Отмена</button><button type="button" class="btn sm dark" id="nick-save">Готово</button></div></div><input class="txt" id="nick-modal-input" type="text" value="${esc(S.nick)}" placeholder="@ваш.блог">`;
  modal.classList.add('on','top-sheet');
  const inp=$('nick-modal-input');
  inp.focus();inp.select();
@@ -3747,10 +3774,24 @@ function revokeActivePreview(){if(activePreviewUrl){URL.revokeObjectURL(activePr
 function withTimeout(promise,ms,label){
  return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label||'timeout')),ms))]);
 }
+function hideToast(){clearTimeout(tt);toastEl.classList.remove('on')}
+function loadImgSafe(url,timeoutMs=6000){
+ return new Promise((resolve,reject)=>{
+  if(!url)return reject(new Error('empty-url'));
+  const im=new Image();
+  let done=false;
+  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);ok?resolve(val):reject(val)};
+  const tm=setTimeout(()=>finish(false,new Error('img-timeout')),timeoutMs);
+  if(!/^(data:|blob:)/i.test(url))im.crossOrigin='anonymous';
+  im.onload=()=>im.naturalWidth?finish(true,im):finish(false,new Error('empty-img'));
+  im.onerror=()=>finish(false,new Error('img-error'));
+  im.src=url;
+ });
+}
 async function blobUrlToDataUrl(url,ph){
  if(!url||!url.startsWith('blob:'))return url;
  try{
-  const blob=ph?._blob||await fetch(url).then(r=>r.blob());
+  const blob=(ph&&ph._blob&&url===ph.url)?ph._blob:await fetch(url).then(r=>r.blob());
   return await new Promise((res,rej)=>{
    const fr=new FileReader();
    fr.onload=()=>res(fr.result);
@@ -3833,24 +3874,47 @@ async function renderPNG(i,scale){
     }
    }
   }));
-  /* Собираем фото с режимами наложения Multiply/Screen — html2canvas их не умеет, поэтому запечем их на canvas после рендера */
+  /* Собираем фото с режимами наложения Multiply/Screen (запечем на canvas после html2canvas) и переводим contain/eraser в точный <img>, чтобы html2canvas не искажал и не терял прозрачность */
   const blendPhotos=[];
-  box.querySelectorAll('.ph[data-slot]').forEach(node=>{
+  await Promise.all([...box.querySelectorAll('.ph[data-slot]')].map(async node=>{
    const slot=+node.dataset.slot, fx=sl.fx?.[slot];
-   if(!fx||!['multiply','screen'].includes(fx.blend))return;
    const img=node.querySelector('.crop-image');
    const bg=img?.style.backgroundImage||'';
    const m=bg.match(/url\(["']?([^"')]+)["']?\)/);
    const url=m?m[1]:photos[sl.img[slot]]?.url;
    if(!url)return;
-   const isFramed=['polaroid','film_frame'].includes(fx.effect);
+   const isFramed=!!(fx&&['polaroid','film_frame'].includes(fx.effect));
    const contain=isPhotoContain(sl,slot)&&!isFramed;
+   const hasBlend=!!(fx&&['multiply','screen'].includes(fx.blend));
+   const hasEraser=!!(fx&&fx.eraser&&fx.eraser!=='none');
+   if(!hasBlend&&!contain&&!hasEraser)return;
    const rawPos=sl.pos[slot]||{x:50,y:40};
    const pos=isFramed?{x:50,y:50,zoom:1}:(contain&&!rawPos.zoom?{...rawPos,x:50,y:50,zoom:1}:{x:50,y:40,zoom:1,...rawPos});
+   const bx=parseFloat(node.style.left)||node.offsetLeft;
+   const by=parseFloat(node.style.top)||node.offsetTop;
+   const rw=parseFloat(node.style.width)||node.offsetWidth;
+   const rh=parseFloat(node.style.height)||node.offsetHeight;
    const opacity=(sl.opacity?.['img'+slot]??100)/100;
-   blendPhotos.push({url,blend:fx.blend,x:node.offsetLeft,y:node.offsetTop,w:node.offsetWidth,h:node.offsetHeight,pos,contain,opacity});
-   node.style.visibility='hidden';
-  });
+   try{
+    const im=await loadImgSafe(url);
+    if(hasBlend){
+     blendPhotos.push({im,blend:fx.blend,x:bx,y:by,w:rw,h:rh,pos,contain,opacity});
+     node.style.visibility='hidden';
+    }else if(img){
+     const zoom=pos.zoom||1, px=(pos.x??50)/100, py=(pos.y??40)/100;
+     const boxW=rw*zoom, boxH=rh*zoom;
+     const boxX=(1-zoom)*px*rw, boxY=(1-zoom)*py*rh;
+     const sc=contain?Math.min(boxW/im.naturalWidth,boxH/im.naturalHeight):Math.max(boxW/im.naturalWidth,boxH/im.naturalHeight);
+     const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
+     const dx=boxX+(boxW-dw)*px, dy=boxY+(boxH-dh)*py;
+     const pic=document.createElement('img');
+     pic.src=url;
+     pic.style.cssText=`position:absolute;left:${dx}px;top:${dy}px;width:${dw}px;height:${dh}px;max-width:none;max-height:none;display:block;pointer-events:none`;
+     node.style.backgroundColor='transparent';
+     img.replaceWith(pic);
+    }
+   }catch(_){}
+  }));
   const topOv=box.querySelector('.paper-top-ov');
   if(topOv)topOv.remove();
   /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb, а вместо 40 Google Fonts подключаем только 1–3 активных */
@@ -3875,14 +3939,12 @@ async function renderPNG(i,scale){
   }),15000,'render-timeout');
   if(blendPhotos.length){
    const ctx=c.getContext('2d');
+   const sx=c.width/F.w, sy=c.height/F.h;
    for(const bp of blendPhotos){
     try{
-     const im=new Image();
-     im.crossOrigin='anonymous';
-     im.src=bp.url;
-     await im.decode();
-     if(!im.naturalWidth||!im.naturalHeight)continue;
-     const bx=bp.x*effScale, by=bp.y*effScale, rw=bp.w*effScale, rh=bp.h*effScale;
+     const im=bp.im;
+     if(!im||!im.naturalWidth||!im.naturalHeight)continue;
+     const bx=bp.x*sx, by=bp.y*sy, rw=bp.w*sx, rh=bp.h*sy;
      const zoom=bp.pos.zoom||1, px=(bp.pos.x??50)/100, py=(bp.pos.y??40)/100;
      const boxW=rw*zoom, boxH=rh*zoom;
      const boxX=bx+(1-zoom)*px*rw, boxY=by+(1-zoom)*py*rh;
@@ -3928,13 +3990,14 @@ async function renderPNG(i,scale){
 const fname=i=>`slide-${String(i+1).padStart(2,'0')}.png`;
 async function save(name,blob,urls){if(downloads){try{await downloads.save({filename:name,data:blob});return}catch(e){if(e&&e.code==='declined')return toast('Сохранение отменено')}}
  if(blob?.type==='image/png'&&matchMedia('(pointer:coarse)').matches){
+  hideToast();
   revokeActivePreview();
   const file=new File([blob],name,{type:'image/png'});
   const isAndroid=/Android/i.test(navigator.userAgent);
   const canShare=!!navigator.canShare?.({files:[file]});
   $('mcard').innerHTML=isAndroid
-   ?'<p class="note" id="photo-help"></p><div class="imgs save-preview"><img alt="Готовый слайд"></div><div class="row save-actions"><button id="phone-download" class="btn dark">Сохранить в Галерею</button><button id="phone-share" class="btn">Поделиться</button><button id="phone-close" class="btn">Закрыть</button></div>'
-   :'<p class="note" id="photo-help"></p><div class="imgs save-preview"><img alt="Готовый слайд"></div><div class="row save-actions"><button id="phone-share" class="btn dark">Сохранить в Фото</button><button id="phone-download" class="btn">Скачать в файлы</button><button id="phone-close" class="btn">Закрыть</button></div>';
+   ?'<div class="dlg-head"><b>Готовый слайд</b></div><p class="note" id="photo-help" style="margin:0 0 8px"></p><div class="imgs save-preview"><img alt="Готовый слайд"></div><div class="save-actions"><button id="phone-download" class="btn dark">Сохранить в Галерею</button><button id="phone-share" class="btn">Поделиться</button><button id="phone-close" class="btn btn-full">Закрыть</button></div>'
+   :`<div class="dlg-head"><b>Готовый слайд</b></div><p class="note" id="photo-help" style="margin:0 0 8px"></p><div class="imgs save-preview"><img alt="Готовый слайд"></div><div class="save-actions">${canShare?'<button id="phone-share" class="btn dark">Сохранить в Фото</button>':'<button id="phone-share" class="btn dark" hidden>Сохранить в Фото</button>'}<button id="phone-download" class="btn${canShare?'':' dark'}">Скачать в файлы</button><button id="phone-close" class="btn${canShare?' btn-full':''}">Закрыть</button></div>`;
   activePreviewUrl=URL.createObjectURL(blob);
   $('mcard').querySelector('img').src=activePreviewUrl;modal.classList.add('on');
   $('phone-share').hidden=!canShare;
@@ -3951,7 +4014,7 @@ async function save(name,blob,urls){if(downloads){try{await downloads.save({file
   $('phone-download').onclick=()=>{downloadFile(name,blob);if(isAndroid)toast('Слайд сохранен в «Загрузки» и Галерею')};
   $('phone-close').onclick=()=>{modal.classList.remove('on');revokeActivePreview()};return;
  }
- if(name&&blob){downloadFile(name,blob);return}
+ if(name&&blob){hideToast();downloadFile(name,blob);return}
  $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-weight:500">Готово</b><button class="btn" id="m-close">Закрыть</button></div><p class="note">Скачивание здесь недоступно, сохраните картинки долгим нажатием или правой кнопкой.</p><div class="imgs">${urls.map(u=>`<img src="${u}" alt="">`).join('')}</div>`;modal.classList.add('on');$('m-close').onclick=()=>modal.classList.remove('on')}
 $('b-png').onclick=async()=>{
  if(isExporting)return toast('Слайд уже рендерится, подождите секунду…');
@@ -3988,11 +4051,12 @@ $('b-zip').onclick=async()=>{
    await new Promise(r=>setTimeout(r,30));
   }
   if(isCoarse){
+   hideToast();
    const canShareAll=pngFiles.length>0&&!!navigator.canShare?.({files:pngFiles});
    const hasZip=!!window.JSZip;
    $('mcard').innerHTML=isAndroid
-    ?`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-weight:500">Готово · ${total} сл.</b></div><p class="note" style="margin:0 0 14px">Нажмите «Скачать ZIP-архив» — файл сохранится в папку «Загрузки», откуда можно распаковать все слайды в Галерею.</p><div class="row save-actions">${hasZip?`<button id="zip-dl" class="btn dark">Скачать ZIP-архив (${total})</button>`:''}<button id="zip-share" class="btn">Поделиться всеми</button><button id="zip-close" class="btn">Закрыть</button></div>`
-    :`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-weight:500">Готово · ${total} сл.</b></div><p class="note" style="margin:0 0 14px">${canShareAll?`Нажмите «Сохранить все в Фото» и выберите «Сохранить ${total} изобр.» в системном меню — все слайды сразу попадут в фотопленку.`:'Нажмите «Скачать ZIP-архив», чтобы сохранить все слайды в приложение «Файлы».'}</p><div class="row save-actions"><button id="zip-share" class="btn dark">Сохранить все в Фото (${total})</button>${hasZip?`<button id="zip-dl" class="btn">Скачать ZIP-архив</button>`:''}<button id="zip-close" class="btn">Закрыть</button></div>`;
+    ?`<div class="dlg-head"><b>Готово · ${total} сл.</b></div><p class="dlg-msg" style="margin-top:4px">Нажмите «Скачать ZIP-архив» — файл сохранится в папку «Загрузки», откуда можно распаковать все слайды в Галерею.</p><div class="save-actions">${hasZip?`<button id="zip-dl" class="btn dark">Скачать ZIP (${total})</button>`:''}<button id="zip-share" class="btn">Поделиться всеми</button><button id="zip-close" class="btn btn-full">Закрыть</button></div>`
+    :`<div class="dlg-head"><b>Готово · ${total} сл.</b></div><p class="dlg-msg" style="margin-top:4px">${canShareAll?`Нажмите «Сохранить все в Фото» и выберите «Сохранить ${total} изобр.» в системном меню — все слайды сразу попадут в фотопленку.`:'Нажмите «Скачать ZIP-архив», чтобы сохранить все слайды в приложение «Файлы».'}</p><div class="save-actions"><button id="zip-share" class="btn dark">Сохранить все в Фото</button>${hasZip?`<button id="zip-dl" class="btn">Скачать ZIP</button>`:''}<button id="zip-close" class="btn btn-full">Закрыть</button></div>`;
    modal.classList.add('on');
    $('zip-share').hidden=!canShareAll;
    $('zip-share').onclick=async()=>{
@@ -4791,6 +4855,51 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   background:rgba(21,21,21,.92);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:30;
  }
  @media (prefers-color-scheme:dark){.toast{background:rgba(236,236,234,.96);color:#151515;border:1px solid rgba(255,255,255,.15)}}
+}
+/* Единая система модальных окон и полей ввода в стиле M / Studio (ПК + мобильный) */
+.modal:not(.live-drawer) .card{
+ background:#f4f3f1;border:1px solid rgba(21,21,21,.08);
+ border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.16);
+}
+.modal.top-sheet .card{max-width:520px;width:100%;max-height:48svh;padding:14px 14px 16px;border-radius:16px}
+.modal:not(.live-drawer) .card .btn{
+ border-radius:11px;min-height:40px;height:40px;padding:0 14px;
+ font-size:13px;font-weight:500;line-height:1;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:#ffffff;color:#151515;border:1px solid rgba(21,21,21,.08);
+ box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+.modal:not(.live-drawer) .card .btn.sm{min-height:34px;height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.modal:not(.live-drawer) .card .btn.dark{background:#151515;color:#ffffff;border-color:#151515;box-shadow:none}
+.modal:not(.live-drawer) .card .btn[hidden]{display:none!important}
+.modal .note{display:block!important}
+.modal .mob-text-area,.modal #word-input,.modal .txt{
+ width:100%;font:16px/1.48 Manrope,system-ui,sans-serif;
+ background:#ffffff;color:#151515;
+ border:1px solid rgba(21,21,21,.10);border-radius:12px;
+ padding:11px 13px;resize:none;box-shadow:0 1px 2px rgba(0,0,0,.02);
+ transition:border-color .15s,box-shadow .15s;
+}
+.modal .mob-text-area{min-height:112px;max-height:24svh}
+.modal #word-input{min-height:96px}
+.modal.top-sheet #word-input{min-height:78px;max-height:18svh}
+.modal .mob-text-area:focus,.modal #word-input:focus,.modal .txt:focus{
+ outline:none;border-color:rgba(21,21,21,.28);box-shadow:0 0 0 3px rgba(21,21,21,.05);
+}
+.modal .word-preview{
+ padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.45;
+ background:#ffffff;border:1px solid rgba(21,21,21,.07);border-radius:10px;
+}
+.modal.top-sheet .word-preview{font-size:14px}
+.modal:not(.live-drawer):has(.dlg-msg) .card{max-width:400px}
+.modal:not(.live-drawer):has(.save-preview) .card{max-width:420px}
+.modal:not(.live-drawer):has(#word-input) .card{max-width:520px}
+@media (prefers-color-scheme:dark){
+ .modal:not(.live-drawer) .card{background:#181817;border-color:rgba(255,255,255,.09);color:#ececea}
+ .modal:not(.live-drawer) .card .btn{background:#242423;color:#ececea;border-color:rgba(255,255,255,.08);box-shadow:none}
+ .modal:not(.live-drawer) .card .btn.dark{background:#ececea;color:#151515;border-color:#ececea}
+ .modal .mob-text-area,.modal #word-input,.modal .txt,.modal .word-preview{background:#242423;border-color:rgba(255,255,255,.10);color:#ececea}
+ .modal .mob-text-area:focus,.modal #word-input:focus,.modal .txt:focus{border-color:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
 }
 </style>
 </body>

@@ -84,9 +84,9 @@
     if (imgCache.has(url)) return imgCache.get(url);
     const p = new Promise((resolve, reject) => {
       const im = new Image();
-      im.crossOrigin = 'anonymous';
+      if (!/^(data:|blob:)/i.test(url)) im.crossOrigin = 'anonymous';
       im.onload = () => resolve(im);
-      im.onerror = reject;
+      im.onerror = err => { imgCache.delete(url); reject(err); };
       im.src = url;
     });
     imgCache.set(url, p);
