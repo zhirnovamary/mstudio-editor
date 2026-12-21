@@ -70,7 +70,7 @@
       const photoRefs = [];
       for (const p of photos || []) {
         const ref = await putPhotoIfNeeded(db, p);
-        if (ref) photoRefs.push(ref);
+        photoRefs.push(ref || { type: 'missing' });
       }
       const cleanState = JSON.parse(
         JSON.stringify({ ...state, sel: null, pick: null })
@@ -135,9 +135,13 @@
               const blob = await getPhotoBlob(db, ref.id);
               if (blob) {
                 list.push({ url: URL.createObjectURL(blob), _blob: blob, _id: ref.id, _savedInDb: true, transparent: !!ref.transparent });
+              } else {
+                list.push({ url: '' });
               }
             } else if (ref.type === 'url' && ref.url) {
               list.push({ url: ref.url, transparent: !!ref.transparent });
+            } else {
+              list.push({ url: '' });
             }
           }
           if (list.length) restoredPhotos = list;
