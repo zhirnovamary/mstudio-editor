@@ -3644,7 +3644,7 @@ async function renderPNG(i,scale){
    effScale=Math.min(scale,Math.sqrt(3_250_000/(F.w*F.h)));
   }
  }
- const box=document.createElement('div');box.id='render-png-box';box.style.cssText='position:fixed;left:-20000px;top:0;z-index:-1';box.innerHTML=slideHTML(sl,i,false);document.body.appendChild(box);
+ const box=document.createElement('div');box.id='render-png-box';box.style.cssText='position:fixed;left:-20000px;top:0;z-index:-1';box.innerHTML=slideHTML(sl,i,false);if(box.firstElementChild)box.firstElementChild.style.position='relative';document.body.appendChild(box);
  let c=null;
  try{
   /* Не ждем бесконечно Google Fonts при VPN или слабой сети (макс 1.8 сек) */
@@ -3674,8 +3674,6 @@ async function renderPNG(i,scale){
     doc.documentElement.style.cssText='overflow:visible!important;height:auto!important;background:transparent!important';
     doc.body.style.cssText='overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important';
     doc.querySelectorAll('link[href*="fonts.googleapis.com"]').forEach(l=>l.remove());
-    const cb=doc.getElementById('render-png-box');
-    if(cb)cb.style.cssText='position:static!important;left:0!important;top:0!important';
    }
   }),15000,'render-timeout');
   if(sl.paper&&sl.paper.layer==='top'&&sl.paper.opacity>0){
