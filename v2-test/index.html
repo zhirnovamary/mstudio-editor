@@ -3666,10 +3666,10 @@ async function renderPNG(i,scale){
   }));
   const topOv=box.querySelector('.paper-top-ov');
   if(topOv)topOv.remove();
-  /* Пропускаем весь интерфейс (.app, шторки, модалки), оставляя только чистый слайд — не грузим лишние картинки/SVG в клон */
+  /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb! */
   c=await withTimeout(html2canvas(box.firstElementChild,{
    scale:effScale,backgroundColor:null,logging:false,useCORS:true,imageTimeout:6000,
-   ignoreElements:el=>el.classList?.contains('app')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe',
+   ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
    onclone:doc=>{
     doc.documentElement.style.cssText='overflow:visible!important;height:auto!important;background:transparent!important';
     doc.body.style.cssText='overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important';
@@ -4117,8 +4117,11 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <style>
 @media(min-width:701px){
  .top{flex-direction:column;align-items:stretch;gap:8px;padding:10px 20px}
- .top-main{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
- .top-export{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .top-main{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+ #o-lay{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}
+ #o-lay::-webkit-scrollbar{display:none}
+ #o-lay .opt{flex:0 0 auto;white-space:nowrap}
+ .top-export{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
  .top-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
  .top-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
  .sel-bar:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--chip)}
