@@ -25,7 +25,7 @@ body{animation:appReveal .18s ease-out both}
 <meta name="claude:search" content="Редактор каруселей для Instagram на модульной сетке: выбираешь систему, поля, колонки, шрифтовую пару и палитру, правишь текст прямо на слайде и скачиваешь PNG. Похож на конструктор журнальной вёрстки с видимой сеткой, библиотекой бесплатных шрифтов с кириллицей, пипеткой по фото и генератором трёх вариантов раскладки.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Inter:ital@0;1&family=Inter+Tight:ital@0;1&family=Geist:ital,wght@0,300;0,400;1,300;1,400&family=Geologica:wght@300;400&family=Jost:ital@0;1&family=Fira+Sans:ital@0;1&family=Roboto:ital@0;1&family=Ysabeau:ital@0;1&family=EB+Garamond:ital@0;1&family=Cormorant:ital@0;1&family=Cormorant+Garamond:ital@0;1&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Ubuntu+Mono:ital@0;1&family=Overpass+Mono:wght@300;400&family=Noto+Sans:ital@0;1&family=Oranienbaum&family=Onest&family=Oswald&family=Roboto+Condensed:ital@0;1&family=Viaoda+Libre&family=Spectral:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Alegreya:ital@0;1&family=Source+Serif+4:ital@0;1&family=IBM+Plex+Serif:ital@0;1&family=Libertinus+Serif:ital@0;1&family=Playfair+Display:ital@0;1&family=Noto+Serif+Display:ital@0;1&family=Prata&family=Forum&family=IBM+Plex+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Source+Code+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Roboto+Mono:ital,wght@0,300;0,400;1,300;1,400&family=PT+Mono&family=Anonymous+Pro:ital@0;1&family=Martian+Mono:wght@300;400&family=Geist+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Alumni+Sans:ital,wght@0,400;1,400&family=Commissioner:slnt,wght@-12..0,400&family=Montserrat:ital,wght@0,400;1,400&family=Noto+Serif:ital,wght@0,400;1,400&family=Old+Standard+TT:ital@0;1&family=Raleway:ital,wght@0,400;1,400&family=Cactus+Classical+Serif&family=Poiret+One&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Inter:ital@0;1&family=Inter+Tight:ital@0;1&family=Geist:ital,wght@0,300;0,400;1,300;1,400&family=Geologica:wght@300;400&family=Jost:ital@0;1&family=Fira+Sans:ital@0;1&family=Roboto:ital@0;1&family=Ysabeau:ital@0;1&family=EB+Garamond:ital@0;1&family=Cormorant:ital@0;1&family=Cormorant+Garamond:ital@0;1&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Ubuntu+Mono:ital@0;1&family=Overpass+Mono:wght@300;400&family=Noto+Sans:ital@0;1&family=Oranienbaum&family=Onest&family=Oswald&family=Roboto+Condensed:ital@0;1&family=Viaoda+Libre&family=Spectral:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Alegreya:ital@0;1&family=Source+Serif+4:ital@0;1&family=IBM+Plex+Serif:ital@0;1&family=Libertinus+Serif:ital@0;1&family=Playfair+Display:ital@0;1&family=Noto+Serif+Display:ital@0;1&family=Prata&family=Forum&family=IBM+Plex+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Source+Code+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Roboto+Mono:ital,wght@0,300;0,400;1,300;1,400&family=PT+Mono&family=Anonymous+Pro:ital@0;1&family=Martian+Mono:wght@300;400&family=Geist+Mono:ital,wght@0,300;0,400;1,300;1,400&family=Alumni+Sans:ital,wght@0,400;1,400&family=Commissioner:slnt,wght@-12..0,400&family=Montserrat:ital,wght@0,400;1,400&family=Noto+Serif:ital,wght@0,400;1,400&family=Old+Standard+TT:ital@0;1&family=Raleway:ital,wght@0,400;1,400&family=Cactus+Classical+Serif&family=Poiret+One&display=swap">
 <style>
 /* VOICE: тихий рабочий инструмент, как панель вёрстки в редакции
    COLOUR and TYPE: белая и графитовая панель, один красный для сетки; Inter для интерфейса
@@ -227,6 +227,12 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
 .modal.on{display:grid}
 .modal.live-drawer{background:transparent;pointer-events:none;place-items:center end;padding:16px}
 .modal.live-drawer .card{pointer-events:auto;width:min(320px,92vw);max-height:88vh;box-shadow:0 12px 36px rgba(0,0,0,.18);border:1px solid var(--line)}
+.modal.top-sheet{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px 16px;z-index:20}
+.modal.top-sheet .card{max-width:520px;width:100%;max-height:46svh;padding:14px 16px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.modal.top-sheet .mob-text-area{width:100%;min-height:112px;max-height:24svh;font:16px/1.45 Manrope,system-ui,sans-serif;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 12px;resize:none;color:var(--ink)}
+.modal.top-sheet .mob-text-area:focus{outline:1.5px solid var(--ink);outline-offset:0}
+.modal.top-sheet #word-input{min-height:78px;max-height:18svh}
+.modal.top-sheet .word-preview{padding:8px 0 0;font-size:14px}
 @media(max-width:700px){
  .modal.live-drawer{place-items:end center;padding:0}
  .modal.live-drawer .card{width:100%;max-height:38svh;border-radius:16px 16px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.14)}
@@ -1212,9 +1218,14 @@ function installGridGestures() {
     const photo=e.target.closest('.ph');
     if(photo){openCrop(Number(photo.dataset.slot),photo.offsetWidth/photo.offsetHeight);return}
     const hf=e.target.closest('.hk[data-hf]');
-    if(hf && !hf.isContentEditable){e.preventDefault();beginTextEdit(hf,e);return}
+    if(hf && !hf.isContentEditable){
+      e.preventDefault();
+      if(mobileTools.matches){selectOnCanvas(hf);openHfEdit();return}
+      beginTextEdit(hf,e);return;
+    }
     const block=e.target.closest('.tb');
     if(!block)return;
+    if(mobileTools.matches){e.preventDefault();selectOnCanvas(block);openMobileTextEditor(block);return}
     const field=e.target.closest('[data-f],[data-l]') || block.querySelector('[data-f],[data-l]');
     if(!field || field.isContentEditable)return;
     e.preventDefault();
@@ -1254,6 +1265,7 @@ function wordEditor(){
   start=prefix.toString().length;end=start+range.toString().length;
  }
  $('mcard').innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><label for="word-input" style="margin:0;font-weight:500">Оформление слов</label><div class="row" style="gap:6px"><button id="word-cancel" class="btn sm">Отмена</button><button id="word-save" class="btn sm dark">Готово</button></div></div><div class="row" style="gap:6px;margin-bottom:8px"><button id="word-toggle" class="btn sm"><u>Подчеркнуть</u></button><button id="word-italic" class="btn sm"><em>Курсив</em></button></div><textarea id="word-input"></textarea><div class="note">Выделите слово или фразу выше и нажмите «Подчеркнуть» или «Курсив».</div><div class="word-preview" id="word-preview"></div>';
+ modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const input=$('word-input'),preview=()=>$('word-preview').innerHTML=formatted(value,underlines,italics);
  input.value=value;input.focus();input.setSelectionRange(start,end);preview();
@@ -1274,9 +1286,61 @@ function wordEditor(){
  };
  $('word-toggle').onpointerdown=$('word-italic').onpointerdown=e=>e.preventDefault();
  $('word-toggle').onclick=()=>toggle(false);$('word-italic').onclick=()=>toggle(true);
- $('word-save').onclick=()=>{fields[name]=value;(owner.underlines||={})[name]=underlines;(owner.italics||={})[name]=italics;modal.classList.remove('on');renderMain();
+ $('word-save').onclick=()=>{fields[name]=value;(owner.underlines||={})[name]=underlines;(owner.italics||={})[name]=italics;closeLiveDrawer();renderMain();
   growText(frame.querySelector('.tb[data-k="'+key+'"]'));checkOver();commit();renderStrip()};
- $('word-cancel').onclick=()=>modal.classList.remove('on');
+ $('word-cancel').onclick=()=>closeLiveDrawer();
+}
+function openMobileTextEditor(tbEl){
+ if(!tbEl)return;
+ const sl=S.slides[S.cur], key=tbEl.dataset.k;
+ if(document.body.classList.contains('drawer-open'))closeLiveDrawer();
+ const isList=tbEl.classList.contains('list');
+ if(isList){
+  const owner=sl.copies?.[key]||sl.f, prop=key==='list'?'list':'text';
+  const orig=String(owner[prop]||LIST0);
+  $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-weight:500">Список</b><div class="row" style="gap:6px"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Пункт — описание"></textarea><p class="note" style="margin:8px 0 0">Каждая строка — отдельный пункт. Разделитель колонок: « — ».</p>`;
+  modal.classList.add('on','top-sheet');
+  const inp=$('mob-text-input');
+  inp.value=orig;
+  inp.focus();
+  inp.setSelectionRange(orig.length,orig.length);
+  const save=()=>{
+   owner[prop]=inp.value;
+   closeLiveDrawer();
+   renderMain();
+   growText(frame.querySelector('.tb[data-k="'+CSS.escape(key)+'"]'));
+   checkOver();commit();renderStrip();
+  };
+  $('mob-txt-save').onclick=save;
+  $('mob-txt-cancel').onclick=()=>closeLiveDrawer();
+  inp.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();save()}};
+  return;
+ }
+ const field=tbEl.querySelector('[data-f]');
+ if(!field)return;
+ const f=field.dataset.f, extra=f.startsWith('x:')?sl.x[+f.slice(2)]:null;
+ const owner=extra||sl, name=extra?'text':f, fields=extra||sl.f;
+ const orig=f==='blog'?(sl.f.blog??S.nick):(fields[name]??'');
+ const title=tbEl.dataset.role==='head'?'Заголовок':(tbEl.dataset.role==='cap'||tbEl.hasAttribute('data-caption'))?'Подпись':'Основной текст';
+ $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-weight:500">${title}</b><div class="row" style="gap:6px"><button type="button" id="mob-txt-cancel" class="btn sm">Отмена</button><button type="button" id="mob-txt-save" class="btn sm dark">Готово</button></div></div><textarea class="mob-text-area" id="mob-text-input" placeholder="Введите текст…"></textarea><p class="note" style="margin:8px 0 0">Выделить отдельные слова курсивом или подчеркиванием можно кнопкой «Слова».</p>`;
+ modal.classList.add('on','top-sheet');
+ const inp=$('mob-text-input');
+ inp.value=orig;
+ inp.focus();
+ inp.setSelectionRange(orig.length,orig.length);
+ const save=()=>{
+  const v=inp.value;
+  if(owner.underlines?.[name])owner.underlines[name]=updateMarks(orig,v,owner.underlines[name]);
+  if(owner.italics?.[name])owner.italics[name]=updateMarks(orig,v,owner.italics[name]);
+  fields[name]=v;
+  closeLiveDrawer();
+  renderMain();
+  growText(frame.querySelector('.tb[data-k="'+CSS.escape(key)+'"]'));
+  checkOver();commit();renderStrip();
+ };
+ $('mob-txt-save').onclick=save;
+ $('mob-txt-cancel').onclick=()=>closeLiveDrawer();
+ inp.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();save()}};
 }
 $('b-word').onpointerdown=e=>e.preventDefault();
 $('b-word').onclick=wordEditor;
@@ -1838,7 +1902,7 @@ $('shape-style').onclick=()=>{
   <div class="opts" id="st-presets"><button class="opt" data-p="black">Черный градиент</button><button class="opt" data-p="white">Белый градиент</button><button class="opt" data-p="solid">Сплошная</button><button class="opt" data-p="full">На весь экран</button></div>
   <div class="lab" style="margin-top:10px">Тип заливки</div>
   <div class="opts" id="st-grad"></div>
-  <div class="row" style="margin-top:10px"><label style="display:flex;align-items:center;gap:8px;font-size:13px">Цвет <input type="color" id="st-color" value="${cur.fill}"></label></div>
+  <div class="row" style="margin-top:10px;justify-content:space-between"><label style="display:flex;align-items:center;gap:8px;font-size:13px">Цвет <input type="color" id="st-color" value="${cur.fill}"></label><button type="button" class="btn sm" id="st-drop">Пипетка с фото</button></div>
   <div class="lab" style="margin-top:10px">Непрозрачность <b id="st-opv">${cur.opacity??100}%</b></div>
   <input type="range" id="st-op" min="10" max="100" step="5" value="${cur.opacity??100}">`;
  $('st-close').onclick=()=>{closeLiveDrawer();commit();renderStrip()};
@@ -1857,6 +1921,12 @@ $('shape-style').onclick=()=>{
  };
  $('st-color').oninput=e=>{setObj({fill:e.target.value});renderStrip()};
  $('st-color').onchange=()=>commit();
+ $('st-drop').onclick=()=>{
+  if(!frame.querySelector('.ph .crop-image'))return toast('На этом слайде нет фото');
+  closeLiveDrawer();
+  setDropper(true,true);
+  toast('Нажмите на фото, чтобы выбрать цвет подложки');
+ };
  $('st-op').oninput=e=>{const v=+e.target.value;$('st-opv').textContent=v+'%';setObj({opacity:v});renderStrip()};
  $('st-op').onchange=()=>commit();
  openLiveDrawer('shape');
@@ -2238,12 +2308,13 @@ $('b-fx').onclick=openFxPanel;
 function openHfEdit(){
  const hf=frame.querySelector('.hk[data-hf][data-k="'+CSS.escape(S.pick||'')+'"]');
  if(!hf)return;
+ if(document.body.classList.contains('drawer-open'))closeLiveDrawer();
  const sl=S.slides[S.cur], k=hf.dataset.hf;
  const cur=hf.innerText.replace(/\u00a0/g,' ').trim();
  const labels={hd_label:'Надпись в шапке слева',hd_num:'Нумерация в шапке справа',ft_nick:'Ник в подвале слева',ft_swipe:'Подпись в подвале справа'};
- $('mcard').innerHTML=`<div class="row layer-header"><b>${labels[k]||'Редактировать надпись'}</b><button class="btn sm" id="hf-cancel">Закрыть</button></div>
-  <input class="txt" id="hf-input" type="text" value="${esc(cur)}" style="margin:12px 0">
-  <div class="row"><button class="btn dark" id="hf-save">Сохранить</button></div>`;
+ $('mcard').innerHTML=`<div class="row layer-header"><b>${labels[k]||'Редактировать надпись'}</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="hf-cancel">Отмена</button><button type="button" class="btn sm dark" id="hf-save">Готово</button></div></div>
+  <input class="txt" id="hf-input" type="text" value="${esc(cur)}" style="margin:12px 0 2px">`;
+ modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const inp=$('hf-input');
  inp.focus();inp.select();
@@ -2253,10 +2324,10 @@ function openHfEdit(){
   else if(k==='hd_num')sl.f.hd_num=v;
   else if(k==='ft_nick'){S.nick=v;delete sl.f.ft_nick;$('i-nick').value=v}
   else if(k==='ft_swipe')sl.f.ft_swipe=v;
-  modal.classList.remove('on');commit();renderAll();
+  closeLiveDrawer();commit();renderAll();
  };
  $('hf-save').onclick=apply;
- $('hf-cancel').onclick=()=>modal.classList.remove('on');
+ $('hf-cancel').onclick=()=>closeLiveDrawer();
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
 }
 $('b-hf-edit').onclick=openHfEdit;
@@ -2521,7 +2592,11 @@ function selectOnCanvas(target) {
  }
 }
 stage.addEventListener('pointerdown',e=>{
- if(!dropper && !liveCrop)selectOnCanvas(e.target.closest('[data-k]'));
+ if(dropper){
+  if(!e.target.closest('.ph[data-slot]')){setDropper(false);toast('Пипетка выключена')}
+  return;
+ }
+ if(!liveCrop)selectOnCanvas(e.target.closest('[data-k]'));
 },true);
 
 /* controls */
@@ -2539,9 +2614,17 @@ function effectiveColorRole(k){
 function colValFor(rk){
  return rk==='head'?(S.col.head||S.col.ink):S.col[rk];
 }
+function displayColFor(k){
+ const inv=!!S.slides[S.cur]?.inv;
+ if(k==='head'){
+  const headRaw=S.col.head||S.col.ink;
+  return inv&&headRaw===S.col.ink?S.col.bg:headRaw;
+ }
+ return colValFor(effectiveColorRole(k));
+}
 function syncPal(){
  $('o-pal').innerHTML=PAL.map((p,i)=>`<button class="palb" data-v="${i}" aria-pressed="${i===S.pal}" title="${esc(p.n)}"><div class="strip4"><i style="background:${p.bg}"></i><i style="background:${p.ink}"></i><i style="background:${p.mut}"></i><i style="background:${p.acc}"></i></div><span>${esc(p.n)}</span></button>`).join('');
- $('o-crole').innerHTML=CROLES.map(([k,l])=>{const rk=effectiveColorRole(k),cv=colValFor(rk);return `<div class="crole" data-k="${k}">
+ $('o-crole').innerHTML=CROLES.map(([k,l])=>{const cv=displayColFor(k);return `<div class="crole" data-k="${k}">
  <label class="desktop-color"><input type="color" value="${cv}" data-k="${k}" aria-label="${l}: любой цвет">${l}</label>
  <button type="button" class="phone-role" aria-pressed="${S.prole===k}"><i style="background:${cv}"></i>${l}</button></div>`}).join('');
  syncColorRole();
@@ -2558,9 +2641,8 @@ function syncColorRole(){
   $('phone-color-role').textContent='Выбранный текст';
   $('phone-color').value=currentTextColor(S.slides[S.cur],tKey);
  }else{
-  const rk=effectiveColorRole(S.prole);
   $('phone-color-role').textContent=CROLES.find(([key])=>key===S.prole)[1];
-  $('phone-color').value=colValFor(rk);
+  $('phone-color').value=displayColFor(S.prole);
  }
  syncTextColorUI();
 }
@@ -2735,16 +2817,17 @@ function openConfirmDialog(title,message,okLabel,onOk){
 }
 function openNumberDialog(title,curVal,min,max,step,onOk){
  closeLiveDrawer();
- $('mcard').innerHTML=`<div class="row layer-header"><b>${esc(title)}</b><button type="button" class="btn sm" id="num-cancel">Закрыть</button></div><p class="note" style="margin:6px 0 10px">Допустимый диапазон: ${min} … ${max}</p><input class="txt" id="num-input" type="text" inputmode="decimal" value="${esc(String(curVal))}" style="margin-bottom:12px"><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn sm" id="num-no">Отмена</button><button type="button" class="btn sm dark" id="num-ok">Применить</button></div>`;
+ $('mcard').innerHTML=`<div class="row layer-header"><b>${esc(title)}</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="num-cancel">Отмена</button><button type="button" class="btn sm dark" id="num-ok">Готово</button></div></div><p class="note" style="margin:6px 0 10px">Допустимый диапазон: ${min} … ${max}</p><input class="txt" id="num-input" type="text" inputmode="decimal" value="${esc(String(curVal))}" style="margin-bottom:2px">`;
+ modal.classList.toggle('top-sheet',mobileTools.matches);
  modal.classList.add('on');
  const inp=$('num-input');inp.focus();inp.select();
- const close=()=>modal.classList.remove('on');
+ const close=()=>closeLiveDrawer();
  const apply=()=>{
   const num=Number(String(inp.value).replace(',','.').replace(/[^0-9.\-]/g,''));
   close();
   if(Number.isFinite(num))onOk(clamp(num,Number(min),Number(max)));
  };
- $('num-cancel').onclick=$('num-no').onclick=close;
+ $('num-cancel').onclick=close;
  $('num-ok').onclick=apply;
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
 }
@@ -2785,9 +2868,29 @@ $('c-hf').onchange=e=>{S.hf=e.target.checked;commit();renderAll()};
 $('c-caps').onchange=e=>{S.caps=e.target.checked;commit();renderAll()};
 $('c-hcaps').onchange=e=>{S.hcaps=e.target.checked;commit();renderAll()};
 $('c-varcol').onchange=e=>{S.varCol=e.target.checked};
+function openNickModal(){
+ if(modal.classList.contains('on')&&$('nick-modal-input'))return;
+ closeLiveDrawer();
+ $('mcard').innerHTML=`<div class="row layer-header"><b>Ник в подвале</b><div class="row" style="gap:6px"><button type="button" class="btn sm" id="nick-cancel">Отмена</button><button type="button" class="btn sm dark" id="nick-save">Готово</button></div></div><input class="txt" id="nick-modal-input" type="text" value="${esc(S.nick)}" placeholder="@ваш.блог" style="margin:12px 0 2px">`;
+ modal.classList.add('on','top-sheet');
+ const inp=$('nick-modal-input');
+ inp.focus();inp.select();
+ const apply=()=>{
+  const previous=S.nick;
+  S.nick=inp.value.trim();
+  $('i-nick').value=S.nick;
+  for(const sl of S.slides)if(sl.f.byline===previous+'\nО сетке')sl.f.byline=S.nick+'\nО сетке';
+  closeLiveDrawer();commit();renderAll();
+ };
+ $('nick-save').onclick=apply;
+ $('nick-cancel').onclick=()=>closeLiveDrawer();
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
+}
 $('i-nick').oninput=e=>{const previous=S.nick;S.nick=e.target.value;
  for(const sl of S.slides)if(sl.f.byline===previous+'\nО сетке')sl.f.byline=S.nick+'\nО сетке';
 renderMain();renderStrip()};$('i-nick').onchange=commit;
+$('i-nick').addEventListener('click',e=>{if(mobileTools.matches){e.preventDefault();$('i-nick').blur();openNickModal()}});
+$('i-nick').addEventListener('focus',()=>{if(mobileTools.matches){$('i-nick').blur();openNickModal()}});
 $('b-sinv').onclick=()=>{const sl=S.slides[S.cur];sl.inv=!sl.inv;commit();renderAll()};
 const mirrorOptions=$('mirror-options');
 $('b-mir').onclick=()=>{
@@ -2941,6 +3044,20 @@ let dropper=false;
 let fillTarget=null;
 let dropVersion=0;
 const loupe=$('color-loupe');
+function getPhotoRenderInfo(photo,slide,slot){
+ const source=photos[slide.img[slot]];
+ if(!source)return null;
+ const img=photo?.querySelector('.crop-image');
+ const bg=img?.style.backgroundImage||'';
+ const m=bg.match(/url\(["']?([^"')]+)["']?\)/);
+ const url=m?m[1]:source.url;
+ const fx=slide.fx?.[slot];
+ const isFramed=!!(fx&&['polaroid','film_frame'].includes(fx.effect));
+ const contain=isPhotoContain(slide,slot)&&!isFramed;
+ const rawPos=slide.pos[slot]||{x:50,y:40};
+ const pos=isFramed?{x:50,y:50,zoom:1}:(contain&&!rawPos.zoom?{...rawPos,x:50,y:50,zoom:1}:{x:50,y:40,zoom:1,...rawPos});
+ return {url,pos,contain,isFramed};
+}
 function setDropper(on,forShape=false){
  dropVersion++;
  const slide=S.slides[S.cur];
@@ -2950,16 +3067,20 @@ function setDropper(on,forShape=false){
  $('b-drop').setAttribute('aria-pressed',on&&!forShape);
  frame.classList.toggle('drop',on);
  loupe.hidden=true;
+ const isTouch=matchMedia('(pointer:coarse)').matches;
  $('palnote').textContent=on
-  ? 'Нажмите на фото, ведите пальцем до нужного цвета и отпустите.'
+  ? (isTouch?'Нажмите на фото, ведите пальцем до нужного цвета и отпустите.':'Наведите курсор на фото и нажмите на нужный цвет. Клик мимо фото отменяет пипетку.')
   : 'Выберите роль цвета и задайте цвет вручную или возьмите его с фото.';
- if(on){
+ if(on&&isTouch){
   const photo=frame.querySelector('.ph .crop-image')?.parentElement;
   if(photo){
-   const r=photo.getBoundingClientRect(), version=dropVersion;
-   getPix(photos[slide.img[Number(photo.dataset.slot)]].url).then(pixels=>{
-    if(version===dropVersion)previewColor(photo,pixels,slide.pos[Number(photo.dataset.slot)],r.left+r.width/2,r.top+r.height/2);
-   }).catch(()=>{});
+   const slot=Number(photo.dataset.slot), info=getPhotoRenderInfo(photo,slide,slot);
+   if(info){
+    const r=photo.getBoundingClientRect(), version=dropVersion;
+    getPix(info.url).then(pixels=>{
+     if(version===dropVersion)previewColor(photo,pixels,info.pos,r.left+r.width/2,r.top+r.height/2,info.contain);
+    }).catch(()=>{});
+   }
   }
  }
 }
@@ -2967,10 +3088,10 @@ $('b-drop').onclick=()=>{
  if(!frame.querySelector('.ph .crop-image'))return toast('На этом слайде нет фото');
  setDropper(!dropper || !!fillTarget);
 };
-function previewColor(photo,pixels,position={},clientX,clientY){
+function previewColor(photo,pixels,position={},clientX,clientY,contain=false){
  const r=photo.getBoundingClientRect();
  const {x:dx=50,y:dy=40,zoom=1}=position;
- const scale=Math.max(r.width/pixels.w,r.height/pixels.h)*zoom;
+ const scale=(contain?Math.min(r.width/pixels.w,r.height/pixels.h):Math.max(r.width/pixels.w,r.height/pixels.h))*zoom;
  const left=(r.width-pixels.w*scale)*dx/100, top=(r.height-pixels.h*scale)*dy/100;
  const x=clamp(Math.round((clientX-r.left-left)/scale),0,pixels.w-1);
  const y=clamp(Math.round((clientY-r.top-top)/scale),0,pixels.h-1);
@@ -2997,17 +3118,17 @@ function previewColor(photo,pixels,position={},clientX,clientY){
 }
 function pickPhotoColor(photo,slot,event){
  if(!dropper||!event.isPrimary||event.button!==0)return;
- const slide=S.slides[S.cur], source=photos[slide.img[slot]];
- if(!source)return;
+ const slide=S.slides[S.cur], info=getPhotoRenderInfo(photo,slide,slot);
+ if(!info)return;
  event.preventDefault();
  const version=++dropVersion, target=fillTarget, role=S.prole;
  const id=event.pointerId;
- const data=getPix(source.url);
+ const data=getPix(info.url);
  let clientX=event.clientX,clientY=event.clientY,pixels;
  const move=ev=>{
   if(ev.pointerId!==id)return;
   clientX=ev.clientX;clientY=ev.clientY;
-  if(pixels&&version===dropVersion)previewColor(photo,pixels,slide.pos[slot],clientX,clientY);
+  if(pixels&&version===dropVersion)previewColor(photo,pixels,info.pos,clientX,clientY,info.contain);
  };
  function cleanup(){
   photo.removeEventListener('pointermove',move);
@@ -3025,7 +3146,7 @@ function pickPhotoColor(photo,slot,event){
   try{
    const image=await data;
    if(version!==dropVersion||slide!==S.slides[S.cur])return;
-   const color=previewColor(photo,image,slide.pos[slot],ev.clientX,ev.clientY);
+   const color=previewColor(photo,image,info.pos,ev.clientX,ev.clientY,info.contain);
    setDropper(false);
    if(target){
     setFill(target.slide,target.key,color);commit();renderAll();
@@ -3042,13 +3163,15 @@ function pickPhotoColor(photo,slot,event){
  photo.addEventListener('pointercancel',cancel);
  data.then(image=>{
   pixels=image;
-  if(version===dropVersion)previewColor(photo,pixels,slide.pos[slot],clientX,clientY);
+  if(version===dropVersion)previewColor(photo,pixels,info.pos,clientX,clientY,info.contain);
  }).catch(()=>{});
 }
 const lum=([r,g,b])=>.2126*r+.7152*g+.0722*b,sat=([r,g,b])=>{const M=Math.max(r,g,b),m=Math.min(r,g,b);return M?(M-m)/M:0},dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 let extracted=[];
 $('b-extract').onclick=async()=>{const sl=S.slides[S.cur];const s=S.sel??0;const ph=photos[sl.img[s]];if(!ph)return toast('На этом слайде нет фото');
- try{const P=await getPix(ph.url),B={};for(let i=0;i<P.d.length;i+=16){const k=(P.d[i]>>4)+'_'+(P.d[i+1]>>4)+'_'+(P.d[i+2]>>4);const b=B[k]||(B[k]=[0,0,0,0]);b[0]+=P.d[i];b[1]+=P.d[i+1];b[2]+=P.d[i+2];b[3]++}
+ const phEl=frame.querySelector(`.ph[data-slot="${s}"]`);
+ const srcUrl=getPhotoRenderInfo(phEl,sl,s)?.url||ph.url;
+ try{const P=await getPix(srcUrl),B={};for(let i=0;i<P.d.length;i+=16){const k=(P.d[i]>>4)+'_'+(P.d[i+1]>>4)+'_'+(P.d[i+2]>>4);const b=B[k]||(B[k]=[0,0,0,0]);b[0]+=P.d[i];b[1]+=P.d[i+1];b[2]+=P.d[i+2];b[3]++}
   const cand=Object.values(B).sort((a,b)=>b[3]-a[3]).map(b=>[b[0]/b[3],b[1]/b[3],b[2]/b[3]]);extracted=[];
   for(const c of cand){if(extracted.every(e=>dist(e,c)>48))extracted.push(c);if(extracted.length>=7)break}
   $('extract').innerHTML=extracted.map(c=>`<button style="background:${hex(...c)}" data-h="${hex(...c)}" title="${hex(...c)}" aria-label="Цвет ${hex(...c)}"></button>`).join('');
@@ -3088,7 +3211,16 @@ function bindSlide(){const sl=S.slides[S.cur];
  frame.querySelectorAll('.ph').forEach(p=>{const s=+p.dataset.slot;
   p.addEventListener('dragover',e=>e.preventDefault());
   p.addEventListener('drop',async e=>{e.preventDefault();const v=e.dataTransfer.getData('application/x-mstudio-photo');if(v!==''){const idx=Number(v);if(Number.isInteger(idx)&&photos[idx]){S.sel=s;assign(idx)}return}const f=e.dataTransfer.files?.[0];if(f&&(/^image\//.test(f.type)||/\.(heic|heif|pdf)$/i.test(f.name))){try{const media=await fileToMediaUrl(f);const idx=photos.push(media)-1;S.sel=s;assign(idx);syncControls();toast('Фото добавлено')}catch{toast('Не удалось открыть '+f.name)}}});
-  p.addEventListener('pointerdown',e=>pickPhotoColor(p,s,e))})}
+  p.addEventListener('pointerdown',e=>pickPhotoColor(p,s,e));
+  p.addEventListener('pointermove',e=>{
+   if(!dropper||e.pointerType!=='mouse'||(e.buttons&1))return;
+   const info=getPhotoRenderInfo(p,sl,s);
+   if(!info)return;
+   const ver=dropVersion, cx=e.clientX, cy=e.clientY;
+   getPix(info.url).then(px=>{if(dropper&&ver===dropVersion)previewColor(p,px,info.pos,cx,cy,info.contain)}).catch(()=>{});
+  });
+  p.addEventListener('pointerleave',e=>{if(dropper&&e.pointerType==='mouse')loupe.hidden=true});
+ })}
 installGridGestures();
 
 /* strip */
@@ -3193,7 +3325,7 @@ function closeLiveDrawer(){
  if(fontObs){fontObs.disconnect();fontObs=null}
  revokeActivePreview();
  delete modal.dataset.drawer;
- modal.classList.remove('on','live-drawer','font-modal');
+ modal.classList.remove('on','live-drawer','font-modal','top-sheet');
  document.body.classList.remove('drawer-open');
  syncTopDone();
  syncStageSheetSpace();
@@ -3296,7 +3428,7 @@ document.addEventListener('pointerdown',e=>{
   return;
  }
  if(document.body.dataset.panel && !e.target.closest('.side,.phone-nav,#phone-dock,#slide-actions,.editor-footer,.top,.modal') && !(dropper&&stage.contains(e.target))){
-  if(document.body.dataset.panel==='settings' && activeSection==='Палитра' && e.target.closest('.tb[data-k]'))return;
+  if(document.body.dataset.panel==='settings' && activeSection==='Палитра' && e.target.closest('.tb[data-k],.ph[data-slot]'))return;
   if(document.body.dataset.panel==='settings' && activeSection==='Фото и PDF' && e.target.closest('.ph[data-slot]'))return;
   if(document.body.dataset.panel==='slide' && e.target.closest('#strip'))return;
   e.stopPropagation();
@@ -3633,6 +3765,36 @@ function dataUrlToBlob(dataUrl){
  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
  return new Blob([arr],{type:mime});
 }
+function collectActiveGoogleFontsCss(){
+ const families=new Set(['h','t','c'].map(r=>{
+  const f=FI[S['f'+r]];
+  return f?f.css.split(',')[0].replace(/['"]/g,'').trim():'';
+ }).filter(Boolean));
+ const rules=[];
+ try{
+  for(const sheet of [...document.styleSheets]){
+   if(!sheet.href||!sheet.href.includes('fonts.googleapis.com'))continue;
+   const cssRules=sheet.cssRules;
+   if(!cssRules)continue;
+   for(const rule of [...cssRules]){
+    if(rule.type===CSSRule.FONT_FACE_RULE){
+     const fam=(rule.style.fontFamily||'').replace(/['"]/g,'').trim();
+     if(families.has(fam))rules.push(rule.cssText);
+    }
+   }
+  }
+ }catch(_){}
+ if(rules.length)return {css:rules.join('\n'),fallbackUrl:null};
+ const link=document.querySelector('link[href*="fonts.googleapis.com"]');
+ if(link){
+  try{
+   const u=new URL(link.href);
+   const matched=u.searchParams.getAll('family').filter(p=>families.has(p.split(':')[0].replace(/\+/g,' ').trim()));
+   if(matched.length)return {css:'',fallbackUrl:'https://fonts.googleapis.com/css2?'+matched.map(m=>'family='+encodeURIComponent(m).replace(/%3A/g,':').replace(/%2C/g,',').replace(/%3B/g,';').replace(/%40/g,'@').replace(/%20/g,'+')).join('&')+'&display=swap'};
+  }catch(_){}
+ }
+ return {css:'',fallbackUrl:null};
+}
 async function renderPNG(i,scale){
  if(!window.html2canvas)throw new Error('lib');
  const sl=S.slides[i], F=FMT[S.fmt], isCoarse=matchMedia('(pointer:coarse)').matches;
@@ -3647,8 +3809,15 @@ async function renderPNG(i,scale){
  const box=document.createElement('div');box.id='render-png-box';box.style.cssText='position:fixed;left:-20000px;top:0;z-index:-1';box.innerHTML=slideHTML(sl,i,false);if(box.firstElementChild)box.firstElementChild.style.position='relative';document.body.appendChild(box);
  let c=null;
  try{
-  /* Не ждем бесконечно Google Fonts при VPN или слабой сети (макс 1.8 сек) */
-  await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1800))]);
+  /* Принудительно догружаем 1–3 активных шрифта (и курсив) до замера подчеркиваний и рендера, но не висим бесконечно при слабой сети */
+  const activeLoads=[];
+  for(const r of ['h','t','c']){
+   const st=style(r), fam=st.ff.split(',')[0].trim();
+   activeLoads.push(document.fonts.load(`${st.fst} ${st.fw} 48px ${fam}`).catch(()=>{}));
+   activeLoads.push(document.fonts.load(`italic ${st.fw} 48px ${fam}`).catch(()=>{}));
+  }
+  await Promise.race([Promise.all([document.fonts.ready,...activeLoads]),new Promise(r=>setTimeout(r,2000))]);
+  const activeGFonts=collectActiveGoogleFontsCss();
   fitBlocks(box);
   await applyPhotoEffects(box,sl,isCoarse?1400:2160);
   /* Переводим blob:-URLs только внутри экспортируемого слайда в data:-URLs, чтобы iOS Safari не зависал на CORS в скрытом iframe html2canvas */
@@ -3664,9 +3833,27 @@ async function renderPNG(i,scale){
     }
    }
   }));
+  /* Собираем фото с режимами наложения Multiply/Screen — html2canvas их не умеет, поэтому запечем их на canvas после рендера */
+  const blendPhotos=[];
+  box.querySelectorAll('.ph[data-slot]').forEach(node=>{
+   const slot=+node.dataset.slot, fx=sl.fx?.[slot];
+   if(!fx||!['multiply','screen'].includes(fx.blend))return;
+   const img=node.querySelector('.crop-image');
+   const bg=img?.style.backgroundImage||'';
+   const m=bg.match(/url\(["']?([^"')]+)["']?\)/);
+   const url=m?m[1]:photos[sl.img[slot]]?.url;
+   if(!url)return;
+   const isFramed=['polaroid','film_frame'].includes(fx.effect);
+   const contain=isPhotoContain(sl,slot)&&!isFramed;
+   const rawPos=sl.pos[slot]||{x:50,y:40};
+   const pos=isFramed?{x:50,y:50,zoom:1}:(contain&&!rawPos.zoom?{...rawPos,x:50,y:50,zoom:1}:{x:50,y:40,zoom:1,...rawPos});
+   const opacity=(sl.opacity?.['img'+slot]??100)/100;
+   blendPhotos.push({url,blend:fx.blend,x:node.offsetLeft,y:node.offsetTop,w:node.offsetWidth,h:node.offsetHeight,pos,contain,opacity});
+   node.style.visibility='hidden';
+  });
   const topOv=box.querySelector('.paper-top-ov');
   if(topOv)topOv.remove();
-  /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb! */
+  /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb, а вместо 40 Google Fonts подключаем только 1–3 активных */
   c=await withTimeout(html2canvas(box.firstElementChild,{
    scale:effScale,backgroundColor:null,logging:false,useCORS:true,imageTimeout:6000,
    ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
@@ -3674,8 +3861,43 @@ async function renderPNG(i,scale){
     doc.documentElement.style.cssText='overflow:visible!important;height:auto!important;background:transparent!important';
     doc.body.style.cssText='overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important';
     doc.querySelectorAll('link[href*="fonts.googleapis.com"]').forEach(l=>l.remove());
+    if(activeGFonts.css){
+     const st=doc.createElement('style');
+     st.id='active-gfonts';
+     st.textContent=activeGFonts.css;
+     doc.head.appendChild(st);
+    }else if(activeGFonts.fallbackUrl){
+     const lk=doc.createElement('link');
+     lk.rel='stylesheet';lk.crossOrigin='anonymous';lk.href=activeGFonts.fallbackUrl;
+     doc.head.appendChild(lk);
+    }
    }
   }),15000,'render-timeout');
+  if(blendPhotos.length){
+   const ctx=c.getContext('2d');
+   for(const bp of blendPhotos){
+    try{
+     const im=new Image();
+     im.crossOrigin='anonymous';
+     im.src=bp.url;
+     await im.decode();
+     if(!im.naturalWidth||!im.naturalHeight)continue;
+     const bx=bp.x*effScale, by=bp.y*effScale, rw=bp.w*effScale, rh=bp.h*effScale;
+     const zoom=bp.pos.zoom||1, px=(bp.pos.x??50)/100, py=(bp.pos.y??40)/100;
+     const boxW=rw*zoom, boxH=rh*zoom;
+     const boxX=bx+(1-zoom)*px*rw, boxY=by+(1-zoom)*py*rh;
+     const sc=bp.contain?Math.min(boxW/im.naturalWidth,boxH/im.naturalHeight):Math.max(boxW/im.naturalWidth,boxH/im.naturalHeight);
+     const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
+     const dx=boxX+(boxW-dw)*px, dy=boxY+(boxH-dh)*py;
+     ctx.save();
+     ctx.beginPath();ctx.rect(bx,by,rw,rh);ctx.clip();
+     ctx.globalCompositeOperation=bp.blend;
+     ctx.globalAlpha=bp.opacity;
+     ctx.drawImage(im,dx,dy,dw,dh);
+     ctx.restore();
+    }catch(_){}
+   }
+  }
   if(sl.paper&&sl.paper.layer==='top'&&sl.paper.opacity>0){
    try{
     const img=await loadPaperTexture(sl.paper.texture||DEFAULT_PAPER);
@@ -3816,6 +4038,15 @@ const stageFitObserver=new ResizeObserver(()=>{
 });
 stageFitObserver.observe(stage);
 if(document.querySelector('.phone-brand'))stageFitObserver.observe(document.querySelector('.phone-brand'));
+const sheetResizeObserver=new ResizeObserver(()=>{
+ if(!mobileTools.matches)return;
+ if(document.body.dataset.panel||document.body.classList.contains('drawer-open')||document.body.classList.contains('mirror-open')){
+  syncStageSheetSpace();
+ }
+});
+for(const el of [side,document.querySelector('.top'),$('mcard'),$('slide-actions')]){
+ if(el)sheetResizeObserver.observe(el);
+}
 window.addEventListener('resize',()=>{K=fit();showHandles();if(modal.classList.contains('on'))scaleVars()});
 $('phone-undo').onclick=undo;
 $('phone-slides-hint').onclick=()=>$('strip').scrollIntoView({behavior:'smooth',block:'center'});
@@ -3856,7 +4087,9 @@ $('replace-photo-file').onchange=async e=>{
 $('pq-crop').onclick=()=>{if(S.pick?.startsWith('img'))openCrop(Number(S.pick.slice(3)))};
 $('pq-edit-text').onclick=()=>{
  const tb=frame.querySelector('.tb[data-k="'+CSS.escape(S.pick||'')+'"]');
- const field=tb?.querySelector('[data-f],[data-l]');
+ if(!tb)return;
+ if(mobileTools.matches){openMobileTextEditor(tb);return}
+ const field=tb.querySelector('[data-f],[data-l]');
  if(field)beginTextEdit(field);
 };
 $('pq-fx').onclick=openFxPanel;
