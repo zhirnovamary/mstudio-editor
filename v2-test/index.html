@@ -316,12 +316,13 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
     </div>
     <div class="pnav-right">
       <button class="btn pnav-btn pnav-ic" id="phone-undo" aria-label="Отменить действие" title="Отменить"><svg viewBox="0 0 18 18" fill="none"><path d="M5.5 7.5H11a3.5 3.5 0 1 1 0 7H8.5M5.5 7.5L8.2 4.8M5.5 7.5l2.7 2.7" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="btn pnav-btn pnav-ic" id="phone-tip-toggle" aria-label="Как пользоваться" title="Подсказка">?</button>
+      <button class="btn pnav-btn pnav-ic" id="phone-tip-toggle" aria-label="Как пользоваться" title="Подсказка"><svg viewBox="0 0 18 18" fill="none"><path d="M6.7 6.8a2.4 2.4 0 0 1 4.6.8c0 1.5-2.3 1.9-2.3 3.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="13.8" r="0.9" fill="currentColor"/></svg></button>
       <button class="btn pnav-btn pnav-ic pnav-del" id="phone-top-del" aria-label="Удалить элемент" title="Удалить" hidden><svg viewBox="0 0 18 18" fill="none"><path d="M4 5.5h10M7 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.6 8.5a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       <button class="btn dark pnav-btn" id="phone-export-btn" data-panel="export" aria-expanded="false">Скачать</button>
       <button class="btn dark pnav-btn" id="phone-top-done" hidden>Готово</button>
     </div>
   </nav>
+  <div class="mob-credit" aria-label="Автор и условия использования"><span>M / Studio by <a href="https://instagram.com/zhirnova.mary" target="_blank" rel="noopener">zhirnova.mary</a></span><span aria-hidden="true">·</span><a href="https://zhirnovamary.ru/terms" target="_blank" rel="noopener">Условия использования</a></div>
   <div class="phone-start-tip" id="phone-start-tip" hidden><span>Нажмите на фото, чтобы заменить или кадрировать · Нажмите на текст, чтобы написать свой</span><button type="button" id="phone-tip-close" aria-label="Скрыть подсказку">✕</button></div>
   <div class="top">
     <div class="top-main">
@@ -930,6 +931,191 @@ split.frame2=[photo(0,[0,4/6],[0,8/12]),meta('cap1',[4/6,1],[0,1/12]),
  centered(title(spread,[8/12,9/12])),bottomAligned(body([1/6,5/6],[9/12,1],1,center))];
 SYS.poster.theme={...SYS.section3.theme};
 for(const key of ['journal','archive','mono','section8','section7','brand'])delete SYS[key];
+/* Новые системы: Коллаж (нулевой интервал, фото встык, 2 темных слайда) и Архив (фото на весь экран с темной вуалью) */
+SYS.collage={
+ n:'Коллаж',note:'12 колонок, нулевой интервал: кадры встык как контакт-лист, антиква и два темных слайда в ритме.',
+ cols:12,rows:16,m:44,g:0,rule:'none',cover:1,
+ theme:{bg:'#F7F6F3',ink:'#181715',mut:'#7D7973',acc:'#181715'},
+ L:{...SYS.minimal.L}
+};
+SYS.archive={
+ n:'Архив',note:'12 колонок: кинематографичные кадры на весь лист с мягкой вуалью и моноширинными индексами.',
+ cols:12,rows:16,m:44,g:12,rule:'none',cover:1,
+ theme:{bg:'#151413',ink:'#F6F4EF',mut:'#D4CFC6',acc:'#F6F4EF'},
+ L:{...SYS.minimal.L}
+};
+function buildPresetSlide(label,imgList,photoBoxes,xBlocks,opts={}){
+ const img=[null,null,...imgList], pos=[null,null,...imgList.map(()=>({x:50,y:50}))];
+ if(opts.pos)for(const [k,v] of Object.entries(opts.pos))pos[Number(k)]=v;
+ const sl={lay:'blank',mir:false,img,pos,f:{label,title:'',body:'',cap1:'',cap2:''},inv:!!opts.inv,x:xBlocks,photoBoxes,shapes:opts.shapes||{},textAlign:opts.textAlign||{},valign:opts.valign||{}};
+ if(opts.shapes&&Object.keys(opts.shapes).length)sl.nextShape=Object.keys(opts.shapes).length;
+ return sl;
+}
+const pBox=(c0,c1,r0,r1,z=1)=>({c:[c0/12,c1/12],r:[r0/16,r1/16],z});
+const pBleed=()=>({c:[-1/12,13/12],r:[-1/16,17/16],z:0});
+const pTxt=(k,c0,c1,r0,r1,text,al='left',extra={})=>({k,c:[c0,c1],r:[r0,r1],text,inv:false,al,minRows:1,...extra});
+function buildCollageSlides(){
+ return [
+  /* 01 / Обложка · Три квадратных кадра встык (r:8..12) по скрину Марии */
+  buildPresetSlide('01 / Обложка',[0,1,2],{img2:pBox(0,3,8,12),img3:pBox(3,6,8,12),img4:pBox(9,12,8,12)},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'( ISSUE 01 )','center'),
+   pTxt('cap',8,12,0,1,'01 / 06','right'),
+   pTxt('h',0,12,1,3,'Visual Archive','center'),
+   pTxt('t',2,10,4,5,'Три кадра встык работают как раскадровка фильма.\nСверху и снизу композицию держит крупная контрастная антиква.','center'),
+   pTxt('h',0,12,13,15,'New Editorial','center'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'[ ЛИСТАЙТЕ ]','right')
+  ],{valign:{x3:'center',x4:'center',x5:'flex-end',x6:'flex-end',x7:'flex-end'}}),
+  /* 02 / Темный триптих с индексами */
+  buildPresetSlide('02 / Триптих',[0,1,2],{img2:pBox(4,8,1,5),img3:pBox(3,9,5,11),img4:pBox(4,8,11,15)},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',8,12,0,1,'02 / 06','right'),
+   pTxt('cap',0,2,1,2,'N01','left'),
+   pTxt('cap',10,12,1,2,'СИЛУЭТ','right'),
+   pTxt('cap',0,2,5,6,'N02','left'),
+   pTxt('cap',10,12,5,6,'АКЦЕНТ','right'),
+   pTxt('cap',0,2,11,12,'N03','left'),
+   pTxt('cap',10,12,11,12,'ДЕТАЛЬ','right'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'ЦЕНТРАЛЬНАЯ ОСЬ','right')
+  ],{inv:true,valign:{x8:'flex-end',x9:'flex-end'}}),
+  /* 03 / Лента до краев листа и эссе слева */
+  buildPresetSlide('03 / Лента и эссе',[0,1,2,3],{img2:pBox(9,13,-1,4),img3:pBox(6,13,4,9),img4:pBox(8,13,9,13),img5:pBox(7,13,13,17)},[
+   pTxt('cap',0,5,0,1,'ЗАМЕТКИ · 03','left'),
+   pTxt('h2',0,5,2,5,'Ритм\nправой\nленты','left',{fs:44}),
+   pTxt('t',0,5,5,9,'Когда правый край держит вертикальную ленту кадров встык до края листа, левое поле становится местом для спокойного чтения.','left'),
+   pTxt('t',0,5,11,14,'Чередование ширины фотографий внутри одной колонки убирает монотонность и делает слайд похожим на разворот арт-книги.','left'),
+   pTxt('cap',0,5,15,16,'@ВАШ.БЛОГ','left')
+  ],{valign:{x3:'flex-end',x4:'flex-end'}}),
+  /* 04 / Шахматка 3×3 (средний ряд идеально отцентрирован на r:7..9 ровно между 5 и 11!) */
+  buildPresetSlide('04 / Шахматка',[8,1,2,3,4],{img2:pBox(-1,4,-1,5),img3:pBox(8,13,-1,5),img4:pBox(4,8,5,11),img5:pBox(-1,4,11,17),img6:pBox(8,13,11,17)},[
+   pTxt('cap',4,8,0,5,'← АКЦЕНТ НА СИЛУЭТ\nКАДР 01 · СВЕТ\n\nКАДР 02 · ФАКТУРА →','center',{minRows:5}),
+   pTxt('cap',0,4,5,11,'ДЕТАЛЬ В ЦЕНТРЕ →\nКОНТРАСТ К ПОЛЮ','center',{minRows:6}),
+   pTxt('cap',8,12,5,11,'← ИЗ НОВОЙ СЕРИИ\nГРАФИЧНЫЙ РИТМ','center',{minRows:6}),
+   pTxt('cap',4,8,11,15,'← ФИНАЛЬНЫЙ КАДР\nКОНТАКТ-ЛИСТ →','center',{minRows:4}),
+   pTxt('cap',4,8,15,16,'04 / 06','center')
+  ],{valign:{x0:'center',x1:'center',x2:'center',x3:'center',x4:'flex-end'}}),
+  /* 05 / Темный мудборд (наверху больше воздуха, нижний ряд плотно к тексту) */
+  buildPresetSlide('05 / Мудборд',[0,1,2,3,4,5],{img2:pBox(0,3,2,6),img3:pBox(5,8,2,6),img4:pBox(3,6,7,11),img5:pBox(0,3,11,14),img6:pBox(3,6,11,14),img7:pBox(9,12,11,14)},[
+   pTxt('cap',0,3,0,1,'(01.) АРХИВ','left'),
+   pTxt('cap',3,6,0,1,'(02.) АРТ-ДИРЕКШН','left'),
+   pTxt('cap',6,9,0,1,'(03.) СЕТКА','left'),
+   pTxt('cap',9,12,0,1,'(04.) 05 / 06','right'),
+   pTxt('t',0,8,14,15,'(Соберите свой визуальный архив.) Пять элементов почерка бренда.','left',{fs:18}),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'©2026','right')
+  ],{inv:true,valign:{x4:'center',x5:'flex-end',x6:'flex-end'}}),
+  /* 06 / Финал · Пирамида строго до верхнего и нижнего краев (r:-1..17), центр точно на r:6..10! */
+  buildPresetSlide('06 / Пирамида',[0,2,7,3,4],{img2:pBox(4,8,-1,3),img3:pBox(3,9,3,6),img4:pBox(2,10,6,10),img5:pBox(3,9,10,13),img6:pBox(4,8,13,17)},[
+   pTxt('cap',0,3,0,1,'M / STUDIO','left'),
+   pTxt('cap',9,12,0,1,'06 / 06','right'),
+   pTxt('cap',0,2,1,2,'01','left'),
+   pTxt('cap',10,12,1,2,'01','right'),
+   pTxt('cap',0,2,6,10,'03','left',{minRows:4}),
+   pTxt('cap',10,12,6,10,'03','right',{minRows:4}),
+   pTxt('cap',0,2,13,14,'05','left'),
+   pTxt('cap',10,12,13,14,'05','right'),
+   pTxt('h',0,12,6,10,'M / Studio','center',{color:'#F7F6F3',minRows:4}),
+   pTxt('cap',0,4,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',8,12,15,16,'СОХРАНИТЕ','right')
+  ],{shapes:{shape1:{fill:'#181715',c:[2/12,10/12],r:[6/16,10/16],opacity:40,grad:'none'}},valign:{x4:'center',x5:'center',x8:'center',x9:'flex-end',x10:'flex-end'}})
+ ];
+}
+function buildArchiveSlides(){
+ const veil=(op=32)=>({shape1:{fill:'#151413',invFill:'#F6F4EF',invOpacity:72,c:[-1/12,13/12],r:[-1/16,17/16],opacity:op,grad:'none'}});
+ const veilGrad=(op=30,gop=56)=>({
+  shape1:{fill:'#151413',invFill:'#F6F4EF',invOpacity:72,c:[-1/12,13/12],r:[-1/16,17/16],opacity:op,grad:'none'},
+  shape2:{fill:'#151413',invFill:'#F6F4EF',invOpacity:48,c:[-1/12,13/12],r:[9/16,17/16],opacity:gop,grad:'down'}
+ });
+ return [
+  /* 01 / Обложка · Три полосы и центр */
+  buildPresetSlide('01 / Обложка',[0],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'EDITORIAL SYSTEM','center'),
+   pTxt('cap',8,12,0,1,'01 / 07','right'),
+   pTxt('h',0,12,3,6,'ВИЗУАЛ — ЭТО\nБОЛЬШЕ ЧЕМ','center',{minRows:3}),
+   pTxt('cap',0,4,7,8,'M / STUDIO','left'),
+   pTxt('cap',4,8,7,8,'DESIGN SYSTEM','center'),
+   pTxt('cap',8,12,7,8,'©2026','right'),
+   pTxt('h',0,12,9,13,'(ПРОСТО КАРТИНКА)\nИЛИ КРАСИВАЯ\nЛЕНТА','center',{minRows:4}),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'[ ЛИСТАЙТЕ ]','right')
+  ],{shapes:veil(30),valign:{x3:'center',x4:'center',x5:'center',x6:'center',x7:'center',x8:'flex-end',x9:'flex-end'},pos:{2:{x:48,y:15,zoom:1.08}}}),
+  /* 02 / Пауза · Диагональная история */
+  buildPresetSlide('02 / Диагональ',[4],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'ВИЗУАЛЬНЫЙ ДНЕВНИК','center'),
+   pTxt('cap',8,12,0,1,'02 / 07','right'),
+   pTxt('h2',0,7,2,4,'Свет и пауза\nв одном кадре','left',{fs:44}),
+   pTxt('cap',8,12,7,9,'МОСКВА · 2026\nТИХИЕ ЗОНЫ\nКАДРА','right'),
+   pTxt('t',0,8,11,14,'Когда фотография занимает весь лист, тексту не нужна плотная рамка. Достаточно разложить абзацы по диагонали, чтобы взгляд двигался спокойно.','left'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'ВЫПУСК 02','right')
+  ],{shapes:veilGrad(30,56),valign:{x5:'flex-end',x6:'flex-end',x7:'flex-end'}}),
+  /* 03 / Справочник поверх портрета */
+  buildPresetSlide('03 / Справочник',[3],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'АРТ-ДИРЕКШН','center'),
+   pTxt('cap',8,12,0,1,'03 / 07','right'),
+   pTxt('h',0,12,2,5,'ZHIRNOVA.MARY\nART DIRECTOR','left'),
+   pTxt('h2',0,5,6,10,'GRID.\nTYPE.\nWEB.','left',{fs:44}),
+   pTxt('h2',5,12,6,10,'12 × 16 MOD\n78 FONTS\nM / STUDIO','right',{fs:44}),
+   pTxt('h2',0,9,11,14,'60 EFFECTS\nEDITORIAL\nSYSTEMS','left',{fs:44}),
+   pTxt('h2',9,12,11,14,'03\n\n26.','right',{fs:44}),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'©2026','right')
+  ],{shapes:veil(32),valign:{x6:'flex-end',x7:'flex-end',x8:'flex-end',x9:'flex-end'}}),
+  /* 04 / Кино-пауза · Три колонки на кадре (с единой темной вуалью) */
+  buildPresetSlide('04 / Три колонки',[5],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'КАДР И ТЕКСТ','center'),
+   pTxt('cap',8,12,0,1,'04 / 07','right'),
+   pTxt('cap',0,4,11,14,'ОЩУЩЕНИЕ\nСПОКОЙНОГО\nРИТМА,','left',{fs:14}),
+   pTxt('cap',4,8,11,14,'КОГДА ТЕПЛЫЙ СВЕТ\nСОБИРАЕТ КАДР\nВ ОДНУ ИСТОРИЮ,','left',{fs:14}),
+   pTxt('cap',8,12,11,14,'А МЯГКИЕ ФАКТУРЫ\nЗАВЕРШАЮТ\nКОМПОЗИЦИЮ.','left',{fs:14}),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'©2026','right')
+  ],{shapes:veilGrad(34,58),valign:{x3:'flex-end',x4:'flex-end',x5:'flex-end',x6:'flex-end',x7:'flex-end'}}),
+  /* 05 / Боковые списки */
+  buildPresetSlide('05 / Списки',[1],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'SAVE','left'),
+   pTxt('cap',4,8,0,1,'SHARE','center'),
+   pTxt('cap',8,12,0,1,'05 / 07','right'),
+   pTxt('h',0,12,2,5,'ВИЗУАЛЬНЫЙ\nКОНТЕНТ','center'),
+   pTxt('cap',0,4,6,11,'СЕТКИ\nТИПОГРАФИКА\nПЛЕНКА\nБУМАГА\nКОНТРАСТ\nВОЗДУХ','left',{minRows:5}),
+   pTxt('cap',4,8,8,9,'M / STUDIO\nSYSTEM','center'),
+   pTxt('cap',8,12,6,11,'ФОТОГРАФИЯ\nПРЕДМЕТКА\nКАРУСЕЛИ\nЭДИТОРИАЛ\nКАМПЕЙН\nОБЛОЖКИ','right',{minRows:5}),
+   pTxt('h',0,12,12,15,'ДЛЯ ВАШЕГО\nБЛОГА','center'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'©2026','right')
+  ],{shapes:veil(32),valign:{x4:'center',x5:'center',x6:'center',x7:'flex-end',x8:'flex-end',x9:'flex-end'}}),
+  /* 06 / Нумерованный стек */
+  buildPresetSlide('06 / Стек',[2],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'( 06 )','center'),
+   pTxt('cap',8,12,0,1,'06 / 07','right'),
+   pTxt('h',0,12,2,5,'ВИЗУАЛЬНЫЙ\nДИРЕКТОР','center'),
+   pTxt('h2',2,10,7,9,'ВАШ\nОНЛАЙН-РЕДАКТОР','center',{fs:44,minRows:2}),
+   pTxt('cap',0,4,11,12,'СЕТКИ','left'),
+   pTxt('cap',4,8,11,12,'( M / S )','center'),
+   pTxt('cap',8,12,11,12,'ЭФФЕКТЫ','right'),
+   pTxt('h',0,12,13,15,'АРТ-СИСТЕМА','center'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'©2026','right')
+  ],{shapes:veil(32),valign:{x4:'center',x5:'center',x6:'center',x7:'center',x8:'flex-end',x9:'flex-end',x10:'flex-end'}}),
+  /* 07 / Финал · Вертикальный список */
+  buildPresetSlide('07 / Финал',[8],{img2:pBleed()},[
+   pTxt('cap',0,4,0,1,'M / STUDIO','left'),
+   pTxt('cap',4,8,0,1,'ИНДЕКС ВЫПУСКА','center'),
+   pTxt('cap',8,12,0,1,'07 / 07','right'),
+   pTxt('h',0,9,2,14,'EDITORIAL 01\nSWISS GRID 02\nARCHIVE 03\nFULLBLEED 04\nPOSTER 05\nLOOKBOOK 06\nMINIMAL 07','left',{fs:66,minRows:12}),
+   pTxt('cap',9,12,12,14,'СОХРАНЯЙТЕ\nИ ПРОБУЙТЕ','right'),
+   pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
+   pTxt('cap',6,12,15,16,'ZHIRNOVAMARY.RU','right')
+  ],{shapes:veil(42),valign:{x3:'center',x4:'flex-end',x5:'flex-end',x6:'flex-end'}})
+ ];
+}
 const baseSlides=structuredClone(S.slides);
 const article='Сначала посмотрите на обложку в миниатюре. Если первым виден заголовок, а затем взгляд переходит к лицу, у страницы уже есть порядок чтения. Теперь откройте слайд крупно. Перенесите последнее слово на соседнюю строку и сравните, осталось ли между текстом и фотографией достаточно места.\n\nНа следующей странице можно сменить масштаб: оставить крупный портрет, показать деталь ткани или вынести одно наблюдение на свободное поле. Повторите положение подписи. Тогда даже при разных фотографиях страницы будут читаться как части одного выпуска.';
 const page=(layout,images,heading,copy='',extra={})=>mk(layout,images,{title:heading,body:copy,...extra});
@@ -959,7 +1145,7 @@ const references={
  blankSlide:mk('blank',[],{label:'',title:'',body:'',cap1:'',cap2:''})
 };
 const sequences={blank:['blankSlide'],swiss:[0,1,2,3,5,4,'oldJournal','journalImage','journalEssay','list',6],poster:[0,'posterPair','p18','posterFrame','p46','posterText','p40',5,6],minimal:[0,1,'m4',3,4,'m5','catalogPair','monoCover',6],catalog:[0,1,3,4,6],section2:['s560','s559','s558','s559','s17','s36','s37']};
-const pairFor={blank:['inter','inter'],swiss:['ebg','lato'],minimal:['ebg','lato'],poster:['prata','vela'],brand:['cmu','ysabeau'],catalog:['p052','manrope'],section2:['tnr','manrope'],section3:['ebg','vela']};
+const pairFor={blank:['inter','inter'],swiss:['ebg','lato'],minimal:['ebg','lato'],poster:['prata','vela'],brand:['cmu','ysabeau'],catalog:['p052','manrope'],section2:['tnr','manrope'],section3:['ebg','vela'],collage:['ebg','manrope','scp'],archive:['ovm','ovm','ovm']};
 const themeFor={blank:PAL.findIndex(p=>p.n==='Бумага'),swiss:0,minimal:PAL.findIndex(p=>p.n==='Молоко'),brand:2,catalog:1};
 const baseState={};
 for(const k of ['h','t','cap','tr','lead','hlead','indent','hindent','caps','hcaps','hi','ti','ci','wh','wt','wc','hf','paperAll'])baseState[k]=S[k];
@@ -999,6 +1185,17 @@ function applySys(k){
  S.drafts ||= {};
  if(SYS[S.sys])S.drafts[S.sys]=Object.fromEntries(perSystem.map(key=>[key,S[key]]));
  const s=SYS[k],fonts=pairFor[k],signature=s.theme||PAL[themeFor[k]??0];
+ if(k==='collage'||k==='archive'){
+  const slides=k==='collage'?buildCollageSlides():buildArchiveSlides();
+  const isCol=k==='collage';
+  Object.assign(S,baseState,{
+   h:isCol?96:74,t:isCol?20:22,cap:13,tr:isCol?-2:-3,lead:1.32,hlead:isCol?0.92:0.95,
+   indent:0,hindent:0,caps:true,hcaps:true,hf:false,grid:S.grid,
+   sys:k,slides,cur:0,cols:s.cols,rows:s.rows,m:s.m,g:s.g,rule:s.rule,
+   fh:fonts[0],ft:fonts[1],fc:fonts[2]||fonts[1],col:{...signature},pal:-1,sel:null,pick:null
+  },S.drafts[k]||{});
+  return;
+ }
  const slides=(sequences[k]||[0,1,2,3,4,5,6]).map(i=>structuredClone(typeof i==='number'?baseSlides[i]:references[i]));
  slides.forEach((sl,i)=>{
   if(k==='minimal')sl.hide={hd_label:true,hd_num:true,ft_swipe:true,ft_nick:i!==2};
@@ -1625,11 +1822,13 @@ function slideHTML(sl,i,ed){
    if(hid[key])continue;
    const R=mirrorBox(sl,G,layoutBox(sl,key,rect(G,e.c,e.r)));
    const shapeObj=sl.shapes?.[key]||(key==='card'?{fill:sl.cardFill||C.bg,opacity:sl.cardOpacity,grad:sl.cardGrad}:e);
-   const fill=shapeObj?.fill||sl.cardFill||C.bg;
+   const effGrad=sl.mirY?(shapeObj?.grad==='down'?'up':shapeObj?.grad==='up'?'down':shapeObj?.grad):shapeObj?.grad;
+   const effShape=(sl.inv&&shapeObj?.invFill)?{...shapeObj,fill:shapeObj.invFill,opacity:shapeObj.invOpacity??shapeObj.opacity,grad:effGrad}:{...shapeObj,grad:effGrad};
+   const fill=effShape?.fill||sl.cardFill||C.bg;
    if(e.line){
     o+=`<div class="el shape${pk(key)}" data-line="${e.line}" data-k="${key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px"><div style="position:absolute;top:50%;width:100%;border-top:2px ${e.line} ${fill};opacity:.6"></div></div>`;continue
    }
-   o+=`<div class="el shape${pk(key)}" data-k="${key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;background:${shapeBgCss(shapeObj,C.bg)}"></div>`;
+   o+=`<div class="el shape${pk(key)}" data-k="${key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;background:${shapeBgCss(effShape,C.bg)}"></div>`;
    continue;
   }
   if(e.k==='bar'){const key='bar'+(e.top?'t':'b');if(hid[key])continue;o+=`<div class="el${pk(key)}" data-k="${key}" style="left:0;top:${Boolean(e.top)!==Boolean(sl.mirY)?0:G.F.h-18}px;width:${G.F.w}px;height:18px;background:${C.acc}"></div>`;continue}
@@ -1651,18 +1850,20 @@ function slideHTML(sl,i,ed){
   R=mirrorBox(sl,G,layoutBox(sl,f,R));
   const cardInset=S.sys==='catalog' && ['frame','frame2'].includes(sl.lay) && (e.k==='h2'||e.k==='t')?'padding-inline:24px;'+(e.k==='h2'?'padding-top:20px;':'padding-bottom:20px;'):'';
 
+  const flipAl=a=>!sl.mir?a:(a==='right'?'left':a==='left'?'right':a);
   let defV=e.v===1?'flex-end':e.v===2?'center':'flex-start';
   if(sl.mirY&&defV!=='center')defV=defV==='flex-start'?'flex-end':'flex-start';
   const v=sl.valign?.[f]||defV;
-  const defAl=(sl.mir&&e.al==='right')?'left':(e.al||'left');
+  const defAl=flipAl(e.al||'left');
   const mt=v==='flex-start'&&e.a==null?-capOff(st.ff,fs,lh):0;
   const rot=sl.textRotate?.[f]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[f]);
   const colVal=sl.textColor?.[f]||col;
   const tbOp=sl.opacity?.[f], tbOpCss=tbOp!=null&&tbOp<100?`opacity:${tbOp/100};`:'';
   o+=`<div class="el tb${pk(f)}" data-k="${f}" data-role="${tRole}" ${rot?`data-rot="${rot}"`:''} ${e.k==='cap'?'data-caption':''} data-min-rows="${minRows(f)}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;${storyTextPadding(R)}${cardInset}justify-content:${v};${rotCss}${tbOpCss}"><div ${ed?`spellcheck="false"`:''} data-f="${f}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${colVal};text-align:${align(f,defAl)};margin-top:${rot?0:mt}px;${innerRot}${extra}${caseCss}">${formatted(f==='blog'?(sl.f.blog??S.nick):sl.f[f],sl.underlines?.[f],sl.italics?.[f])}</div></div>`}
  /* дополнительные текстовые блоки и подписи */
- (sl.x||[]).forEach((x,j)=>{const key='x'+j,R=mirrorBox(sl,G,rect(G,[x.c[0]/S.cols,x.c[1]/S.cols],[x.r[0]/S.rows,x.r[1]/S.rows])),cap=x.k==='cap',head=x.k==='h'||x.k==='h2',st=cap?SC:head?SH:ST,fs=x.fs||(cap?S.cap:head?(x.k==='h2'?Math.round(S.h*.72):hpx(i)):S.t),lh=cap?1.35:head?S.hlead:S.lead,xv=sl.valign?.[key]||x.justify||'flex-start',rot=sl.textRotate?.[key]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[key]),indentCss=cap?'':head?indentCssFor(S.hindent):indentCssFor(S.indent),cleanXcss=x.css?String(x.css).replace(/(^|;)\s*color\s*:[^;]+/gi,''):'',xCol=sl.textColor?.[key]||x.color||(x.inv?C.bg:cap?C.mut:head?C.head:C.ink),xRole=cap?'cap':head?'head':'body',xOp=sl.opacity?.[key],xOpCss=xOp!=null&&xOp<100?`opacity:${xOp/100};`:'';
-  o+=`<div class="el tb${pk(key)}" data-k="${key}" data-role="${xRole}" ${rot?`data-rot="${rot}"`:''} ${cap?'data-caption':''} data-min-rows="${x.minRows||1}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;justify-content:${esc(xv)};${rotCss}${x.css?'padding:'+esc(x.padding)+';':storyTextPadding(R)}${xOpCss}"><div ${ed?`spellcheck="false"`:''} data-f="x:${j}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${xCol};margin-top:${rot?0:xv==='flex-start'?-capOff(st.ff,fs,lh):0}px;${innerRot}${(cap&&S.caps)||(head&&S.hcaps)?'text-transform:uppercase;letter-spacing:.02em;':`letter-spacing:${tr};`}${indentCss};${esc(cleanXcss)};color:${xCol};${sl.textAlign?.[key]?'text-align:'+align(key,'left')+';':x.al?'text-align:'+esc(x.al)+';':''}${caseCss}">${formatted(x.text,x.underlines?.text,x.italics?.text)}</div></div>`});
+ const flipXAl=a=>!sl.mir?a:(a==='right'?'left':a==='left'?'right':a);
+ (sl.x||[]).forEach((x,j)=>{const key='x'+j,R=mirrorBox(sl,G,rect(G,[x.c[0]/S.cols,x.c[1]/S.cols],[x.r[0]/S.rows,x.r[1]/S.rows])),cap=x.k==='cap',head=x.k==='h'||x.k==='h2',st=cap?SC:head?SH:ST,fs=x.fs||(cap?S.cap:head?(x.k==='h2'?Math.round(S.h*.72):hpx(i)):S.t),lh=cap?1.35:head?S.hlead:S.lead,rawXv=sl.valign?.[key]||x.justify||'flex-start',xv=sl.mirY&&rawXv!=='center'?(rawXv==='flex-start'?'flex-end':'flex-start'):rawXv,rot=sl.textRotate?.[key]||0,rotCss=rot?'writing-mode:vertical-rl;align-items:flex-start;justify-content:flex-start;':'',innerRot=rot===-90?'transform:rotate(180deg);':'',caseCss=textCaseCss(sl.textCase?.[key]),indentCss=cap?'':head?indentCssFor(S.hindent):indentCssFor(S.indent),cleanXcss=x.css?String(x.css).replace(/(^|;)\s*color\s*:[^;]+/gi,''):'',xCol=sl.textColor?.[key]||x.color||(x.inv?C.bg:cap?C.mut:head?C.head:C.ink),xRole=cap?'cap':head?'head':'body',xOp=sl.opacity?.[key],xOpCss=xOp!=null&&xOp<100?`opacity:${xOp/100};`:'',xAl=sl.textAlign?.[key]?align(key,'left'):(x.al?flipXAl(x.al):'');
+  o+=`<div class="el tb${pk(key)}" data-k="${key}" data-role="${xRole}" ${rot?`data-rot="${rot}"`:''} ${cap?'data-caption':''} data-min-rows="${x.minRows||1}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;justify-content:${esc(xv)};${rotCss}${x.css?'padding:'+esc(x.padding)+';':storyTextPadding(R)}${xOpCss}"><div ${ed?`spellcheck="false"`:''} data-f="x:${j}" style="font-family:${st.ff};font-weight:${st.fw};font-style:${st.fst};font-size:${fs}px;line-height:${lh};color:${xCol};margin-top:${rot?0:xv==='flex-start'?-capOff(st.ff,fs,lh):0}px;${innerRot}${(cap&&S.caps)||(head&&S.hcaps)?'text-transform:uppercase;letter-spacing:.02em;':`letter-spacing:${tr};`}${indentCss};${esc(cleanXcss)};color:${xCol};${xAl?'text-align:'+esc(xAl)+';':''}${caseCss}">${formatted(x.text,x.underlines?.text,x.italics?.text)}</div></div>`});
  if(S.hf&&sl.lay!=='blank'){const hc=inv?'#ffffff':C.mut,hs=`font-family:${SC.ff};font-weight:${SC.fw};font-style:${SC.fst};font-size:${S.cap}px;color:${hc};${S.caps?'text-transform:uppercase;letter-spacing:.02em;':''}`;const n=S.slides.length;
   const safe=S.storySafe && G.F.safeMargins, w=G.w, labelY=safe?G.y0:S.m;
   const labelHeight=safe?Math.ceil(S.cap*1.45):Math.round(S.cap*1.3);
@@ -1872,7 +2073,8 @@ function syncShapes(){
  const shape=selectedShape(),sl=S.slides[S.cur];
  $('shape-select').hidden=!frame.querySelector('.shape');
  $('shape-fill').hidden=$('shape-drop').hidden=$('shape-style').hidden=!shape;
- if(shape)$('shape-color').value=sl.shapes?.[S.pick]?.fill||sl.cardFill||(sl.inv?S.col.ink:S.col.bg);
+ const sObj=sl.shapes?.[S.pick];
+ if(shape)$('shape-color').value=(sl.inv&&sObj?.invFill)||sObj?.fill||sl.cardFill||(sl.inv?S.col.ink:S.col.bg);
 }
 $('b-shape').onclick=()=>{
  const slide=S.slides[S.cur];
@@ -1893,7 +2095,7 @@ $('shape-select').onclick=()=>{
  if(mobileTools.matches&&document.body.dataset.panel==='layouts')phonePanel('');
 };
 function setFill(sl,key,color){
- if(sl.shapes?.[key])sl.shapes[key].fill=color;
+ if(sl.shapes?.[key]){sl.shapes[key].fill=color;delete sl.shapes[key].invFill;}
  else if(key==='card')sl.cardFill=color;
 }
 $('shape-color').oninput=e=>{
@@ -1909,9 +2111,17 @@ $('shape-style').onclick=()=>{
  const shape=selectedShape();
  if(!shape)return;
  const sl=S.slides[S.cur], key=S.pick;
- const getObj=()=>sl.shapes?.[key]||{fill:sl.cardFill||(sl.inv?S.col.ink:S.col.bg),opacity:sl.cardOpacity??100,grad:sl.cardGrad||'none'};
+ const getObj=()=>{
+  const raw=sl.shapes?.[key];
+  if(raw)return {...raw,fill:(sl.inv&&raw.invFill)?raw.invFill:raw.fill,opacity:(sl.inv&&raw.invOpacity!=null)?raw.invOpacity:raw.opacity};
+  return {fill:sl.cardFill||(sl.inv?S.col.ink:S.col.bg),opacity:sl.cardOpacity??100,grad:sl.cardGrad||'none'};
+ };
  const setObj=patch=>{
-  if(sl.shapes?.[key])Object.assign(sl.shapes[key],patch);
+  if(sl.shapes?.[key]){
+   Object.assign(sl.shapes[key],patch);
+   if(patch.fill!==undefined)delete sl.shapes[key].invFill;
+   if(patch.opacity!==undefined)delete sl.shapes[key].invOpacity;
+  }
   else{
    if(patch.fill!==undefined)sl.cardFill=patch.fill;
    if(patch.opacity!==undefined)sl.cardOpacity=patch.opacity;
@@ -2801,12 +3011,23 @@ $('r-paper').oninput=e=>{
 };
 $('r-paper').onchange=commit;
 
+function rescaleExtraBlocks(slides,oc,or,nc,nr){
+ if(!slides||(oc===nc&&or===nr))return;
+ for(const sl of slides){
+  for(const x of (sl.x||[])){
+   const c0=clamp(Math.round(x.c[0]*nc/oc),0,nc-1),c1=clamp(Math.max(c0+1,Math.round(x.c[1]*nc/oc)),1,nc);
+   const r0=clamp(Math.round(x.r[0]*nr/or),0,nr-1),r1=clamp(Math.max(r0+1,Math.round(x.r[1]*nr/or)),1,nr);
+   x.c=[c0,c1];x.r=[r0,r1];
+   if(x.minRows)x.minRows=Math.max(1,Math.min(nr,Math.round(x.minRows*nr/or)));
+  }
+ }
+}
 function syncControls(){
  optGroup('o-sys',Object.keys(SYS).map(k=>[k,SYS[k].n]),S.sys,v=>applySys(v));$('sysnote').textContent=SYS[S.sys].note.replace(/^\d+ колон(?:ки|ок)[:,]\s*/,'').replace(/^./,c=>c.toUpperCase());
  optGroup('o-fmt',FMT.map((f,i)=>[i,f.n]),S.fmt,v=>S.fmt=+v);
- optGroup('o-presets',[[4,5],[5,5],[4,6],[5,6],[6,8],[12,12]].map(([cols,rows])=>[cols+'x'+rows,cols+' × '+rows]),S.cols+'x'+S.rows,value=>{[S.cols,S.rows]=value.split('x').map(Number)});
- optGroup('o-cols',[4,5,6,8,10,12].map(v=>[v,v]),S.cols,v=>S.cols=+v);
- optGroup('o-rows',[5,6,8,10,12,16].map(v=>[v,v]),S.rows,v=>S.rows=+v);
+ optGroup('o-presets',[[4,5],[5,5],[4,6],[5,6],[6,8],[12,12]].map(([cols,rows])=>[cols+'x'+rows,cols+' × '+rows]),S.cols+'x'+S.rows,value=>{const oc=S.cols,or=S.rows;[S.cols,S.rows]=value.split('x').map(Number);rescaleExtraBlocks(S.slides,oc,or,S.cols,S.rows)});
+ optGroup('o-cols',[4,5,6,8,10,12].map(v=>[v,v]),S.cols,v=>{const oc=S.cols;S.cols=+v;rescaleExtraBlocks(S.slides,oc,S.rows,S.cols,S.rows)});
+ optGroup('o-rows',[5,6,8,10,12,16].map(v=>[v,v]),S.rows,v=>{const or=S.rows;S.rows=+v;rescaleExtraBlocks(S.slides,S.cols,or,S.cols,S.rows)});
  optGroup('o-rule',RULES,S.rule,v=>S.rule=v);
  syncFonts();syncPal();
  $('story-option').hidden=!FMT[S.fmt].safeMargins;
@@ -3308,7 +3529,7 @@ function makeVars(){const keys=shuffle(Object.keys(SYS).filter(k=>k!==S.sys&&k!=
  const pals=shuffle(PAL.map((_,i)=>i).filter(i=>i!==S.pal));
  VARS=keys.map((k,j)=>{const s=SYS[k];const v={sys:k,cols:s.cols,rows:s.rows,m:Math.round(s.m*pick([.8,1,1.2])/2)*2,g:pick([s.g,Math.max(0,s.g-4),s.g+4]),rule:s.rule,mir:S.slides.map((_,i)=>i>0&&i<n-1&&Math.random()<.5)};
   if(S.varCol){v.pal=pals[j];v.col=Object.assign({},PAL[pals[j]])}return v})}
-function withVar(v,fn){const keep=S;S=JSON.parse(snap());Object.assign(S,{sys:v.sys,cols:v.cols,rows:v.rows,m:v.m,g:v.g,rule:v.rule});if(v.col){S.col=v.col;S.pal=v.pal}S.slides.forEach((sl,i)=>sl.mir=v.mir[i]);try{return fn()}finally{S=keep}}
+function withVar(v,fn){const keep=S;S=JSON.parse(snap());const oc=S.cols,or=S.rows;Object.assign(S,{sys:v.sys,cols:v.cols,rows:v.rows,m:v.m,g:v.g,rule:v.rule});rescaleExtraBlocks(S.slides,oc,or,S.cols,S.rows);if(v.col){S.col=v.col;S.pal=v.pal}S.slides.forEach((sl,i)=>sl.mir=v.mir[i]);try{return fn()}finally{S=keep}}
 function openVars(){makeVars();const F=FMT[S.fmt],idx=[0,1,2].filter(i=>i<S.slides.length),k=140/F.w;
  $('mcard').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-weight:500">3 варианта</b><div class="row"><label class="toggle"><input type="checkbox" id="m-varcol" ${S.varCol?'checked':''}> Менять и цвет</label><button class="btn sm" id="m-more">Ещё 3</button><button class="btn sm" id="m-close">Закрыть</button></div></div>
  <p class="note" style="margin:0 0 12px">Меняются сетка, раскладка, поля и зеркалка. Шрифты и тексты остаются вашими. Применённый вариант можно отменить.</p>
@@ -3316,7 +3537,7 @@ function openVars(){makeVars();const F=FMT[S.fmt],idx=[0,1,2].filter(i=>i<S.slid
  modal.classList.add('on');scaleVars();$('mcard').querySelectorAll('.var').forEach((el,i)=>withVar(VARS[i],()=>fitBlocks(el)));
  $('m-close').onclick=()=>modal.classList.remove('on');$('m-more').onclick=openVars;
  $('m-varcol').onchange=e=>{S.varCol=e.target.checked;$('c-varcol').checked=S.varCol;openVars()};
- $('mcard').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const v=VARS[+b.dataset.j];Object.assign(S,{sys:v.sys,cols:v.cols,rows:v.rows,m:v.m,g:v.g,rule:v.rule});if(v.col){S.col=Object.assign({},v.col);S.pal=v.pal}S.slides.forEach((sl,i)=>sl.mir=v.mir[i]);commit();syncControls();renderAll();modal.classList.remove('on');toast('Вариант применён. Не понравился – «Отменить»')})}
+ $('mcard').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const v=VARS[+b.dataset.j];const oc=S.cols,or=S.rows;Object.assign(S,{sys:v.sys,cols:v.cols,rows:v.rows,m:v.m,g:v.g,rule:v.rule});rescaleExtraBlocks(S.slides,oc,or,S.cols,S.rows);if(v.col){S.col=Object.assign({},v.col);S.pal=v.pal}S.slides.forEach((sl,i)=>sl.mir=v.mir[i]);commit();syncControls();renderAll();modal.classList.remove('on');toast('Вариант применён. Не понравился – «Отменить»')})}
 function scaleVars(){const F=FMT[S.fmt];$('mcard').querySelectorAll('.vb').forEach(b=>b.firstElementChild.style.setProperty('--k',b.clientWidth/F.w))}
 $('b-var').onclick=openVars;
 
@@ -3332,7 +3553,7 @@ function spec(){const F=FMT[S.fmt],C=S.col,fn=r=>FI[S['f'+r]].n+(S[r+'i']&&FI[S[
 Линии: ${RULES.find(r=>r[0]===S.rule)[1].toLowerCase()}, палитра${S.pal>=0?' «'+PAL[S.pal].n+'»':''}: фон ${C.bg}, текст ${C.ink}, подписи ${C.mut}, линии ${C.acc}
 Шапка и подвал: ${S.hf?'да, ник '+S.nick:'нет'}
 Слайды:
-${S.slides.map((s,i)=>`${i+1}. ${LAYN.find(l=>l[0]===s.lay)[1]}${s.mir?' (слева направо)':''}${s.mirY?' (сверху вниз)':''} · фото: ${s.img.length?s.img.filter(n=>n!=null).map(n=>n+1).join(', '):'нет'} · заголовок: «${s.f.title}»${s.f.body?' · текст: «'+s.f.body+'»':''}`).join('\n')}`}
+${S.slides.map((s,i)=>{const ttl=s.f.title||(s.x?.find(x=>x.k==='h'||x.k==='h2')?.text||'').replace(/\n/g,' ')||s.f.label||'';return `${i+1}. ${(LAYN.find(l=>l[0]===s.lay)||['','Слайд'])[1]}${s.mir?' (слева направо)':''}${s.mirY?' (сверху вниз)':''} · фото: ${s.img.length?s.img.filter(n=>n!=null).map(n=>n+1).join(', '):'нет'} · заголовок: «${ttl}»${s.f.body?' · текст: «'+s.f.body+'»':''}`}).join('\n')}`}
 const modal=$('modal');
 function openLiveDrawer(kind){
  if(document.body.dataset.panel)phonePanel('',true);
@@ -3456,7 +3677,7 @@ document.addEventListener('pointerdown',e=>{
   }
   return;
  }
- if(document.body.dataset.panel && !e.target.closest('.side,.phone-nav,#phone-dock,#slide-actions,.editor-footer,.top,.modal') && !(dropper&&stage.contains(e.target))){
+ if(document.body.dataset.panel && !e.target.closest('.side,.phone-nav,.mob-credit,#phone-dock,#slide-actions,.editor-footer,.top,.modal') && !(dropper&&stage.contains(e.target))){
   if(document.body.dataset.panel==='settings' && activeSection==='Палитра' && e.target.closest('.tb[data-k],.ph[data-slot]'))return;
   if(document.body.dataset.panel==='settings' && activeSection==='Фото и PDF' && e.target.closest('.ph[data-slot]'))return;
   if(document.body.dataset.panel==='slide' && e.target.closest('#strip'))return;
@@ -3912,7 +4133,7 @@ async function renderPNG(i,scale){
   /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb, а вместо 40 Google Fonts подключаем только 1–3 активных */
   c=await withTimeout(html2canvas(box.firstElementChild,{
    scale:effScale,backgroundColor:null,logging:false,useCORS:true,imageTimeout:6000,
-   ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
+   ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('mob-credit')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
    onclone:doc=>{
     doc.documentElement.style.cssText='overflow:visible!important;height:auto!important;background:transparent!important';
     doc.body.style.cssText='overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important';
@@ -4523,7 +4744,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #b-op-val{font-weight:500;font-size:12px;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
 .layer-row{cursor:pointer}
 .layer-row:hover .layer-txt{text-decoration:underline;text-underline-offset:2px}
-.phone-dock,.glass-op-bar,.mob-paste-pill{display:none}
+.phone-dock,.glass-op-bar,.mob-paste-pill,.mob-credit{display:none}
 .lay-ic{display:none}
 /* Графический «Вид текста» (ПК + мобилка): равные ячейки без обрезки подписей */
 .align-stack{display:flex;flex-direction:column;gap:12px;margin-top:8px}
@@ -4598,15 +4819,21 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   background:var(--mob-ink)!important;color:var(--mob-btn)!important;border-color:var(--mob-ink)!important;
   box-shadow:none!important;
  }
+ /* Деликатная подпись автора и условий прямо под верхней панелью (не уменьшает слайд) */
+ .mob-credit{
+  flex:none;display:flex!important;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
+  padding:4px 12px 0;font-size:10.5px;line-height:1.25;color:var(--mob-mut);opacity:.88;
+ }
+ .mob-credit a{color:inherit;text-decoration:underline;text-decoration-color:rgba(110,109,106,.45);text-underline-offset:2px}
  /* Одноразовая тонкая подсказка */
  .phone-start-tip:not([hidden]){
-  flex:none;margin:6px 12px 0!important;padding:7px 10px;border-radius:10px;
+  flex:none;margin:5px 12px 0!important;padding:7px 10px;border-radius:10px;
   background:var(--mob-btn);border:1px solid var(--mob-btn-bd);color:var(--mob-mut);font-size:11.5px;
  }
  /* Центральная сцена: padding-bottom выставляется точно по реальной высоте шторки (syncStageSheetSpace) */
  .stage{
   flex:1 1 0!important;min-height:100px!important;height:auto!important;
-  padding:8px 12px;overflow:hidden;background:var(--mob-bg);
+  padding:4px 12px 8px;overflow:hidden;background:var(--mob-bg);
  }
  /* Лента слайдов прямо под холстом */
  .strip{
@@ -4806,9 +5033,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   background:var(--mob-btn);color:var(--mob-ink);border:1px solid var(--mob-btn-bd);font-size:11.5px;font-weight:500;white-space:nowrap;
  }
  body[data-panel=slide] #slide-actions .btn:disabled{opacity:.35}
- body[data-panel=slide] .editor-footer{
+ body[data-panel=export] .top{padding-bottom:calc(58px + env(safe-area-inset-bottom))!important}
+ body[data-panel=slide] .editor-footer,body[data-panel=export] .editor-footer{
   display:block!important;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
-  z-index:10;padding:0!important;font-size:10.5px;line-height:1.35;color:var(--mob-mut);background:transparent;white-space:normal;
+  z-index:10;padding:0!important;font-size:10.5px;line-height:1.35;color:var(--mob-mut);background:transparent;white-space:normal;text-align:center;
  }
  /* Живые шторки (Эффекты, Вид текста, Слои): комфортный нижний отступ от полоски свайпа iPhone */
  .modal.live-drawer .card{
@@ -4899,12 +5127,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 @media (max-width:700px) and (display-mode:standalone){
  .phone-nav{padding:max(34px,calc(env(safe-area-inset-top) + 26px)) 14px 8px!important}
  .phone-dock:not([hidden]),.phone-quick:not([hidden]){padding:8px 14px max(28px,calc(env(safe-area-inset-bottom) + 20px))!important}
- body[data-panel=settings] .side,body[data-panel=layouts] .top,body[data-panel=add] .top,body[data-panel=export] .top{
+ body[data-panel=settings] .side,body[data-panel=layouts] .top,body[data-panel=add] .top{
   padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
  }
+ body[data-panel=export] .top{padding:12px 14px max(76px,calc(env(safe-area-inset-bottom) + 68px))!important}
  .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
  body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
- body[data-panel=slide] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
+ body[data-panel=slide] .editor-footer,body[data-panel=export] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
  .pv-top{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
  .pv-bottom{padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px))}
  .modal.top-sheet{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
@@ -4912,12 +5141,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 @media (max-width:700px){
  .pwa-standalone .phone-nav{padding:max(34px,calc(env(safe-area-inset-top) + 26px)) 14px 8px!important}
  .pwa-standalone .phone-dock:not([hidden]),.pwa-standalone .phone-quick:not([hidden]){padding:8px 14px max(28px,calc(env(safe-area-inset-bottom) + 20px))!important}
- .pwa-standalone body[data-panel=settings] .side,.pwa-standalone body[data-panel=layouts] .top,.pwa-standalone body[data-panel=add] .top,.pwa-standalone body[data-panel=export] .top{
+ .pwa-standalone body[data-panel=settings] .side,.pwa-standalone body[data-panel=layouts] .top,.pwa-standalone body[data-panel=add] .top{
   padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
  }
+ .pwa-standalone body[data-panel=export] .top{padding:12px 14px max(76px,calc(env(safe-area-inset-bottom) + 68px))!important}
  .pwa-standalone .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
  .pwa-standalone body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
- .pwa-standalone body[data-panel=slide] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
+ .pwa-standalone body[data-panel=slide] .editor-footer,.pwa-standalone body[data-panel=export] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
  .pwa-standalone .pv-top{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
  .pwa-standalone .pv-bottom{padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px))}
  .pwa-standalone .modal.top-sheet{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
