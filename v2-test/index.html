@@ -5073,13 +5073,30 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   display:block!important;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
   z-index:10;padding:0!important;font-size:10.5px;line-height:1.35;color:var(--mob-mut);background:transparent;white-space:normal;text-align:center;
  }
- /* Живые шторки (Эффекты, Вид текста, Слои): комфортный нижний отступ от полоски свайпа iPhone */
+ /* Живые шторки (Эффекты, Вид текста, Слои, Стиль подложки) и диалог «Отзеркалить»: единые чистые белые плашки на теплом бежевом фоне */
  .modal.live-drawer .card{
   max-height:44svh!important;background:var(--mob-pan)!important;
   padding:10px 12px calc(26px + env(safe-area-inset-bottom))!important;
   border-top:1px solid var(--mob-line);border-radius:16px 16px 0 0!important;
  }
  .modal.live-drawer .layer-header .btn{display:none}
+ .modal.live-drawer .opt,.modal.live-drawer .btn,.modal.live-drawer .layer-tag,
+ #mirror-options .btn,#mirror-options .opt,.top .png-scale select,.side .photos .add{
+  background:var(--mob-btn)!important;color:var(--mob-ink)!important;
+  border:1px solid var(--mob-btn-bd)!important;border-radius:10px!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.03)!important;
+ }
+ .modal.live-drawer .layer-tag{border-radius:7px!important;color:var(--mob-mut)!important;box-shadow:none!important}
+ .modal.live-drawer .opt[aria-pressed=true],.modal.live-drawer .btn[aria-pressed=true],.modal.live-drawer .btn.dark,
+ #mirror-options [aria-pressed=true]{
+  background:var(--mob-ink)!important;color:var(--mob-btn)!important;
+  border-color:var(--mob-ink)!important;box-shadow:none!important;
+ }
+ #mirror-options{
+  background:var(--mob-pan)!important;border-top:1px solid var(--mob-line)!important;
+  padding:14px 14px calc(24px + env(safe-area-inset-bottom))!important;
+ }
+ .top .png-scale select{padding:6px 10px!important;min-height:36px}
  /* Компактные горизонтальные Эффекты на мобилке */
  .fx-mob-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
  .fx-mob-top::-webkit-scrollbar{display:none}
@@ -5116,31 +5133,25 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .sz-row{padding:2px 0}
 .sz-row .lab{margin-bottom:4px;transition:color .12s}
 .sz-row.is-active-role .lab{color:var(--ink);font-weight:600}
-.sz-row.is-active-role .lab span{
- text-decoration:underline;text-decoration-thickness:1.5px;
- text-underline-offset:4px;text-decoration-color:currentColor;
-}
-.role.is-active-role>span{
- color:var(--ink);font-weight:600;
- text-decoration:underline;text-decoration-thickness:1.5px;
- text-underline-offset:4px;text-decoration-color:currentColor;
-}
+.role.is-active-role>span{color:var(--ink);font-weight:600}
 /* Единая система модальных окон и полей ввода в стиле M / Studio (ПК + мобильный) */
 .modal:not(.live-drawer) .card{
  background:#f4f3f1;border:1px solid rgba(21,21,21,.08);
  border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.16);
 }
 .modal.top-sheet .card{max-width:520px;width:100%;max-height:48svh;padding:14px 14px 16px;border-radius:16px}
-.modal:not(.live-drawer) .card .btn{
- border-radius:11px;min-height:40px;height:40px;padding:0 14px;
+.modal:not(.live-drawer) .card .btn,.modal:not(.live-drawer) .card .opt{
+ border-radius:10px;min-height:36px;padding:0 13px;
  font-size:13px;font-weight:500;line-height:1;
  display:inline-flex;align-items:center;justify-content:center;
  background:#ffffff;color:#151515;border:1px solid rgba(21,21,21,.08);
  box-shadow:0 1px 2px rgba(0,0,0,.03);
 }
+.modal:not(.live-drawer) .card .btn{border-radius:11px;min-height:40px;height:40px;padding:0 14px}
 .modal:not(.live-drawer) .card .btn.sm{min-height:34px;height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
-.modal:not(.live-drawer) .card .btn.dark{background:#151515;color:#ffffff;border-color:#151515;box-shadow:none}
+.modal:not(.live-drawer) .card .btn.dark,.modal:not(.live-drawer) .card .opt[aria-pressed=true]{background:#151515;color:#ffffff;border-color:#151515;box-shadow:none}
 .modal:not(.live-drawer) .card .btn[hidden]{display:none!important}
+.modal:not(.live-drawer) .var,.modal:not(.live-drawer) textarea{background:#ffffff;border:1px solid rgba(21,21,21,.08);border-radius:12px}
 .modal .note{display:block!important}
 .modal .mob-text-area,.modal #word-input,.modal .txt{
  width:100%;font:16px/1.48 Manrope,system-ui,sans-serif;
@@ -5165,8 +5176,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .modal:not(.live-drawer):has(#word-input) .card{max-width:520px}
 @media (prefers-color-scheme:dark){
  .modal:not(.live-drawer) .card{background:#181817;border-color:rgba(255,255,255,.09);color:#ececea}
- .modal:not(.live-drawer) .card .btn{background:#242423;color:#ececea;border-color:rgba(255,255,255,.08);box-shadow:none}
- .modal:not(.live-drawer) .card .btn.dark{background:#ececea;color:#151515;border-color:#ececea}
+ .modal:not(.live-drawer) .card .btn,.modal:not(.live-drawer) .card .opt,.modal:not(.live-drawer) .var,.modal:not(.live-drawer) textarea{background:#242423;color:#ececea;border-color:rgba(255,255,255,.08);box-shadow:none}
+ .modal:not(.live-drawer) .card .btn.dark,.modal:not(.live-drawer) .card .opt[aria-pressed=true]{background:#ececea;color:#151515;border-color:#ececea}
  .modal .mob-text-area,.modal #word-input,.modal .txt,.modal .word-preview{background:#242423;border-color:rgba(255,255,255,.10);color:#ececea}
  .modal .mob-text-area:focus,.modal #word-input:focus,.modal .txt:focus{border-color:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
 }
@@ -5178,7 +5189,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
  }
  body[data-panel=export] .top{padding:12px 14px max(76px,calc(env(safe-area-inset-bottom) + 68px))!important}
- .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
+ .modal.live-drawer .card,#mirror-options{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
  body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
  body[data-panel=slide] .editor-footer,body[data-panel=export] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
  .pv-top{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
@@ -5192,7 +5203,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
  }
  .pwa-standalone body[data-panel=export] .top{padding:12px 14px max(76px,calc(env(safe-area-inset-bottom) + 68px))!important}
- .pwa-standalone .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
+ .pwa-standalone .modal.live-drawer .card,.pwa-standalone #mirror-options{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
  .pwa-standalone body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
  .pwa-standalone body[data-panel=slide] .editor-footer,.pwa-standalone body[data-panel=export] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
  .pwa-standalone .pv-top{padding-top:max(34px,calc(env(safe-area-inset-top) + 26px))}
