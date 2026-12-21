@@ -399,11 +399,13 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
     </div>
   </div>
   <div class="pv-viewport" id="pv-viewport">
-    <button type="button" class="pv-nav pv-prev" id="pv-prev" aria-label="Предыдущий слайд">‹</button>
     <div class="pv-canvas-wrap" id="pv-wrap"><div class="pv-frame" id="pv-frame"></div></div>
+  </div>
+  <div class="pv-bottom">
+    <button type="button" class="pv-nav pv-prev" id="pv-prev" aria-label="Предыдущий слайд">‹</button>
+    <div class="pv-dots" id="pv-dots"></div>
     <button type="button" class="pv-nav pv-next" id="pv-next" aria-label="Следующий слайд">›</button>
   </div>
-  <div class="pv-dots" id="pv-dots"></div>
 </div>
 
 <script src="vendor/html2canvas.min.js"></script>
@@ -4042,13 +4044,18 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .pv-canvas-wrap{transition:transform .12s ease-out;will-change:transform}
 .pv-viewport.zoomed .pv-canvas-wrap{transition:none}
 .pv-frame{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 14px 38px rgba(21,21,21,.13);outline:1px solid var(--pv-line)}
-.pv-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:12px;border:1px solid var(--pv-btn-bd);background:var(--pv-btn);color:var(--pv-ink);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0 0 2px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.pv-bottom{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:var(--pv-bg);border-top:1px solid var(--pv-line)}
+.pv-nav{position:fixed;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:12px;border:1px solid var(--pv-btn-bd);background:var(--pv-btn);color:var(--pv-ink);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0 0 2px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .pv-prev{left:14px}.pv-next{right:14px}
-.pv-nav:disabled{opacity:.22;cursor:default;box-shadow:none}
-@media(max-width:700px){.pv-nav{width:34px;height:34px;font-size:19px;opacity:.85}.pv-prev{left:8px}.pv-next{right:8px}}
-.pv-dots{flex:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:12px 14px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap;background:var(--pv-bg);border-top:1px solid var(--pv-line)}
+.pv-nav:disabled{opacity:.25;cursor:default;box-shadow:none}
+.pv-dots{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .pv-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--pv-mut);opacity:.32;cursor:pointer;transition:opacity .15s,background .15s}
 .pv-dots button[aria-current=true]{background:var(--pv-ink);opacity:1}
+@media(max-width:700px){
+ .pv-bottom{justify-content:space-between;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+ .pv-nav{position:static;top:auto;left:auto;right:auto;transform:none;flex:none;width:36px;height:36px;border-radius:10px;font-size:20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+ .pv-dots{flex:1;min-width:0}
+}
 /* ===== v50: Десктоп Прозрачность + Мобильный UX 2.0 (Компактные горизонтальные шторки + Lightroom + Manrope) ===== */
 #b-op-wrap:not([hidden]){display:inline-flex;align-items:center;gap:6px}
 #b-op{width:76px;height:18px;margin:0}
