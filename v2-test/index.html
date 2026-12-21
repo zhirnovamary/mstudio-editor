@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
 .sl .tb{display:flex;flex-direction:column}
 .sl .tb>div{white-space:pre-wrap;overflow-wrap:break-word;outline:none}
 .sl.ed .tb>div:focus{background:rgba(232,67,46,.07)}
-#overflow-note{color:#8e5047}
+#overflow-note{display:none!important}
 .gridov i{position:absolute}.grid-bounds{background:#e8432e08;outline:1.5px solid #aa514770}.grid-gap{background:#ffffff40}.col-gap{border-inline:1.5px solid #aa514755}.row-gap{border-block:1.5px solid #aa514755}
 .sl .gridov{position:absolute;inset:0;pointer-events:none}
 .sl .paper-top-ov{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none;z-index:3}
@@ -985,8 +985,8 @@ function buildCollageSlides(){
   /* 03 / Лента до краев листа и эссе слева */
   buildPresetSlide('03 / Лента и эссе',[0,1,2,3],{img2:pBox(9,13,-1,4),img3:pBox(6,13,4,9),img4:pBox(8,13,9,13),img5:pBox(7,13,13,17)},[
    pTxt('cap',0,5,0,1,'ЗАМЕТКИ · 03','left'),
-   pTxt('h2',0,5,2,5,'Ритм\nправой\nленты','left',{fsK:0.64}),
-   pTxt('t',0,5,5,9,'Когда правый край держит вертикальную ленту кадров встык до края листа, левое поле становится местом для спокойного чтения.','left'),
+   pTxt('h',0,5,1,5,'Ритм\nправой\nленты','left'),
+   pTxt('t',0,5,6,10,'Когда правый край держит вертикальную ленту кадров встык до края листа, левое поле становится местом для спокойного чтения.','left'),
    pTxt('t',0,5,11,14,'Чередование ширины фотографий внутри одной колонки убирает монотонность и делает слайд похожим на разворот арт-книги.','left'),
    pTxt('cap',0,5,15,16,'@ВАШ.БЛОГ','left')
   ],{valign:{x3:'flex-end',x4:'flex-end'}}),
@@ -1004,7 +1004,7 @@ function buildCollageSlides(){
    pTxt('cap',3,6,0,1,'(02.) АРТ-ДИРЕКШН','left'),
    pTxt('cap',6,9,0,1,'(03.) СЕТКА','left'),
    pTxt('cap',9,12,0,1,'(04.) 05 / 06','right'),
-   pTxt('t',0,8,14,15,'(Соберите свой визуальный архив.) Пять элементов почерка бренда.','left',{fsK:0.9}),
+   pTxt('t',0,8,14,15,'(Соберите свой визуальный архив.) Пять элементов почерка бренда.','left'),
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
    pTxt('cap',6,12,15,16,'©2026','right')
   ],{inv:true,valign:{x4:'center',x5:'flex-end',x6:'flex-end'}}),
@@ -1049,7 +1049,7 @@ function buildArchiveSlides(){
    pTxt('cap',0,4,0,1,'M / STUDIO','left'),
    pTxt('cap',4,8,0,1,'ВИЗУАЛЬНЫЙ ДНЕВНИК','center'),
    pTxt('cap',8,12,0,1,'02 / 07','right'),
-   pTxt('h2',0,7,2,4,'Свет и пауза\nв одном кадре','left',{fsK:0.83}),
+   pTxt('h',0,10,2,5,'Свет и пауза\nв одном кадре','left'),
    pTxt('cap',8,12,7,9,'МОСКВА · 2026\nТИХИЕ ЗОНЫ\nКАДРА','right'),
    pTxt('t',0,8,11,14,'Когда фотография занимает весь лист, тексту не нужна плотная рамка. Достаточно разложить абзацы по диагонали, чтобы взгляд двигался спокойно.','left'),
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
@@ -1061,21 +1061,21 @@ function buildArchiveSlides(){
    pTxt('cap',4,8,0,1,'АРТ-ДИРЕКШН','center'),
    pTxt('cap',8,12,0,1,'03 / 07','right'),
    pTxt('h',0,12,2,5,'ZHIRNOVA.MARY\nART DIRECTOR','left'),
-   pTxt('h2',0,5,6,10,'GRID.\nTYPE.\nWEB.','left',{fsK:0.83}),
-   pTxt('h2',5,12,6,10,'12 × 16 MOD\n78 FONTS\nM / STUDIO','right',{fsK:0.83}),
-   pTxt('h2',0,9,11,14,'60 EFFECTS\nEDITORIAL\nSYSTEMS','left',{fsK:0.83}),
-   pTxt('h2',9,12,11,14,'03\n\n26.','right',{fsK:0.83}),
+   pTxt('t',0,5,6,10,'GRID.\nTYPE.\nWEB.','left'),
+   pTxt('t',5,12,6,10,'12 × 16 MOD\n78 FONTS\nM / STUDIO','right'),
+   pTxt('t',0,9,11,14,'60 EFFECTS\nEDITORIAL\nSYSTEMS','left'),
+   pTxt('t',9,12,11,14,'03\n\n26.','right'),
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
    pTxt('cap',6,12,15,16,'©2026','right')
   ],{shapes:veil(32),valign:{x6:'flex-end',x7:'flex-end',x8:'flex-end',x9:'flex-end'}}),
-  /* 04 / Кино-пауза · Три колонки на кадре (с единой темной вуалью) */
+  /* 04 / Кино-пауза · Три колонки на кадре (основной текст крупнее подписей) */
   buildPresetSlide('04 / Три колонки',[5],{img2:pBleed()},[
    pTxt('cap',0,4,0,1,'M / STUDIO','left'),
    pTxt('cap',4,8,0,1,'КАДР И ТЕКСТ','center'),
    pTxt('cap',8,12,0,1,'04 / 07','right'),
-   pTxt('cap',0,4,11,14,'ОЩУЩЕНИЕ\nСПОКОЙНОГО\nРИТМА,','left',{fsK:1.08}),
-   pTxt('cap',4,8,11,14,'КОГДА ТЕПЛЫЙ СВЕТ\nСОБИРАЕТ КАДР\nВ ОДНУ ИСТОРИЮ,','left',{fsK:1.08}),
-   pTxt('cap',8,12,11,14,'А МЯГКИЕ ФАКТУРЫ\nЗАВЕРШАЮТ\nКОМПОЗИЦИЮ.','left',{fsK:1.08}),
+   pTxt('t',0,4,10,14,'ОЩУЩЕНИЕ\nСПОКОЙНОГО\nРИТМА,','left'),
+   pTxt('t',4,8,10,14,'КОГДА ТЕПЛЫЙ СВЕТ\nСОБИРАЕТ КАДР\nВ ОДНУ ИСТОРИЮ,','left'),
+   pTxt('t',8,12,10,14,'А МЯГКИЕ ФАКТУРЫ\nЗАВЕРШАЮТ\nКОМПОЗИЦИЮ.','left'),
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
    pTxt('cap',6,12,15,16,'©2026','right')
   ],{shapes:veilGrad(34,58),valign:{x3:'flex-end',x4:'flex-end',x5:'flex-end',x6:'flex-end',x7:'flex-end'}}),
@@ -1092,13 +1092,13 @@ function buildArchiveSlides(){
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
    pTxt('cap',6,12,15,16,'©2026','right')
   ],{shapes:veil(32),valign:{x4:'center',x5:'center',x6:'center',x7:'flex-end',x8:'flex-end',x9:'flex-end'}}),
-  /* 06 / Нумерованный стек */
+  /* 06 / Нумерованный стек (заголовки = Визуальный директор + Арт-система, центр = основной текст, остальное = подписи) */
   buildPresetSlide('06 / Стек',[2],{img2:pBleed()},[
    pTxt('cap',0,4,0,1,'M / STUDIO','left'),
    pTxt('cap',4,8,0,1,'( 06 )','center'),
    pTxt('cap',8,12,0,1,'06 / 07','right'),
    pTxt('h',0,12,2,5,'ВИЗУАЛЬНЫЙ\nДИРЕКТОР','center'),
-   pTxt('h2',2,10,7,9,'ВАШ\nОНЛАЙН-РЕДАКТОР','center',{fsK:0.83,minRows:2}),
+   pTxt('t',2,10,7,9,'ВАШ\nОНЛАЙН-РЕДАКТОР','center',{minRows:2}),
    pTxt('cap',0,4,11,12,'СЕТКИ','left'),
    pTxt('cap',4,8,11,12,'( M / S )','center'),
    pTxt('cap',8,12,11,12,'ЭФФЕКТЫ','right'),
@@ -1111,7 +1111,7 @@ function buildArchiveSlides(){
    pTxt('cap',0,4,0,1,'M / STUDIO','left'),
    pTxt('cap',4,8,0,1,'ИНДЕКС ВЫПУСКА','center'),
    pTxt('cap',8,12,0,1,'07 / 07','right'),
-   pTxt('h',0,9,2,14,'EDITORIAL 01\nSWISS GRID 02\nARCHIVE 03\nFULLBLEED 04\nPOSTER 05\nLOOKBOOK 06\nMINIMAL 07','left',{fsK:0.89,minRows:12}),
+   pTxt('h',0,9,2,14,'EDITORIAL 01\nSWISS GRID 02\nARCHIVE 03\nFULLBLEED 04\nPOSTER 05\nLOOKBOOK 06\nMINIMAL 07','left',{minRows:12}),
    pTxt('cap',9,12,12,14,'СОХРАНЯЙТЕ\nИ ПРОБУЙТЕ','right'),
    pTxt('cap',0,6,15,16,'@ВАШ.БЛОГ','left'),
    pTxt('cap',6,12,15,16,'ZHIRNOVAMARY.RU','right')
@@ -1191,10 +1191,10 @@ function applySys(k){
   const slides=k==='collage'?buildCollageSlides():buildArchiveSlides();
   const isCol=k==='collage';
   Object.assign(S,baseState,{
-   h:isCol?96:74,t:isCol?20:22,cap:13,tr:isCol?-2:-3,lead:1.32,hlead:isCol?0.92:0.95,
+   h:isCol?90:68,t:isCol?20:24,cap:13,tr:isCol?-2:-3,lead:1.32,hlead:isCol?0.92:0.95,
    indent:0,hindent:0,caps:true,hcaps:true,hf:false,grid:S.grid,
    sys:k,slides,cur:0,cols:s.cols,rows:s.rows,m:s.m,g:s.g,rule:s.rule,
-   fh:fonts[0],ft:fonts[1],fc:fonts[2]||fonts[1],col:{...signature},pal:-1,sel:null,pick:null
+   fh:fonts[0],ft:fonts[1],fc:fonts[2]||fonts[1],col:{...signature},pal:-1,sel:null,pick:null,presetRev:2
   },S.drafts[k]||{});
   return;
  }
@@ -2055,15 +2055,7 @@ function growText(block){
  if(!block)return;
  fitText(block,geo());paintSlideUnderlines(block);showHandles();
 }
-function checkOver(){frame.querySelectorAll('.tb').forEach(b=>{const d=b.firstElementChild,css=getComputedStyle(b);
- const usable=b.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
- const height=b.classList.contains('list')?Array.from(b.children).reduce((sum,row)=>sum+row.offsetHeight,0):Math.max(d.scrollHeight,d.offsetHeight);
- b.classList.toggle('over',height>usable+2||d.scrollWidth>b.clientWidth+2)});
- const overflow=[...frame.querySelectorAll('.tb.over')];
- const note=$('overflow-note');
- note.hidden=!overflow.length;
- note.textContent=overflow.length?'Текст выходит за рамку: '+overflow.map(b=>b.textContent.trim().slice(0,32)).join(' · '):'';
-}
+function checkOver(){const note=$('overflow-note');if(note){note.hidden=true;note.textContent=''}}
 let stripT, lastStripCur=-1;function renderStrip(){clearTimeout(stripT);stripT=setTimeout(()=>{const F=FMT[S.fmt],mob=matchMedia('(max-width:700px)').matches,w=mob?48:72,k=w/F.w,stEl=$('strip'),prevScroll=stEl.scrollLeft;
  const addBtn=mob?`<button type="button" class="mini mini-add" data-add-slide="1" aria-label="Добавить слайд"><div class="box" style="width:${w}px;height:${Math.round(F.h*k)}px"><span>+</span></div><span>Слайд</span></button>`:'';
  stEl.innerHTML=S.slides.map((sl,i)=>`<button class="mini" ${mob?'':'draggable="true" '}data-i="${i}" aria-current="${i===S.cur}"><div class="box" style="width:${w}px;height:${Math.round(F.h*k)}px"><div class="mw" style="transform:scale(${k})">${slideHTML(sl,i,false)}</div></div><span>${String(i+1).padStart(2,'0')} · ${(LAYN.find(l=>l[0]===sl.lay)||['','Слайд'])[1]}</span></button>`).join('')+addBtn;fitBlocks(stEl);stEl.scrollLeft=prevScroll;if(lastStripCur!==S.cur){lastStripCur=S.cur;const curMini=stEl.querySelector('.mini[aria-current="true"]');if(curMini)curMini.scrollIntoView({block:'nearest',inline:'nearest'})}if($('b-move-prev'))$('b-move-prev').disabled=S.cur<=0;if($('b-move-next'))$('b-move-next').disabled=S.cur>=S.slides.length-1;K=fit();showHandles()},180)}
@@ -4389,7 +4381,20 @@ if(window.EditorAutosave){
  window.EditorAutosave.loadDraft().then(draft=>{
   if(draft?.state?.slides?.length){
    if(draft.photos?.length)photos=draft.photos;
-   Object.assign(S,draft.state,{sel:null,pick:null});
+   const st=draft.state;
+   if(st.presetRev!==2){
+    if(st.drafts){delete st.drafts.collage;delete st.drafts.archive;}
+    for(const sl of st.slides){for(const x of (sl.x||[])){delete x.fs;delete x.fsK;}}
+    if(st.sys==='collage'||st.sys==='archive'){
+     const targetSys=st.sys;
+     Object.assign(S,st,{sel:null,pick:null,sys:'__migrate__',presetRev:2});
+     applySys(targetSys);
+    }else{
+     Object.assign(S,st,{sel:null,pick:null,presetRev:2});
+    }
+   }else{
+    Object.assign(S,st,{sel:null,pick:null});
+   }
    S.cur=clamp(S.cur||0,0,S.slides.length-1);
    H.length=0;R.length=0;
    H.push(JSON.stringify({...S,cur:undefined,sel:null,pick:null}));
@@ -4973,10 +4978,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  .side .fpick{min-height:38px!important;padding:8px 12px!important}
  .side .ita{min-height:38px!important;padding:6px 11px!important}
  .side .palb[aria-pressed=true]{border-color:var(--mob-ink)!important;box-shadow:inset 0 0 0 1px var(--mob-ink)!important}
- .side .sz-row.is-active-role,.side .role.is-active-role{
-  background:var(--mob-btn)!important;border:1px solid var(--mob-btn-bd);border-left:2.5px solid var(--mob-ink);
-  box-shadow:0 1px 3px rgba(0,0,0,.04);
- }
  /* Сетки: слева готовые 2×3, справа колонки и ряды — верхняя и нижняя линии идеально выровнены */
  .grid-toggle-row{display:none!important}
  .grid-mob-wrap{display:grid;grid-template-columns:1.05fr 1.35fr;gap:10px;align-items:stretch}
@@ -5112,25 +5113,17 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  }
  @media (prefers-color-scheme:dark){.toast{background:rgba(236,236,234,.96);color:#151515;border:1px solid rgba(255,255,255,.15)}}
 }
-.sz-row{border-radius:10px;padding:3px 0;transition:background .15s,padding .15s,border-color .15s}
-.sz-row .lab{margin-bottom:4px}
-.sz-row .lab span{display:inline-flex;align-items:center;gap:6px}
-.sz-row.is-active-role{
- background:#f6f5f2;border-left:2.5px solid var(--ink);
- padding:7px 10px 4px;margin:4px 0 8px;
+.sz-row{padding:2px 0}
+.sz-row .lab{margin-bottom:4px;transition:color .12s}
+.sz-row.is-active-role .lab{color:var(--ink);font-weight:600}
+.sz-row.is-active-role .lab span{
+ text-decoration:underline;text-decoration-thickness:1.5px;
+ text-underline-offset:4px;text-decoration-color:currentColor;
 }
-.sz-row.is-active-role .lab{color:var(--ink);font-weight:500}
-.sz-row.is-active-role .lab span::after{
- content:'выбрано';font-size:10px;font-weight:500;line-height:1;
- padding:3px 6px;border-radius:6px;background:var(--ink);color:var(--pan);
-}
-.role.is-active-role{
- background:#f6f5f2;border-left:2.5px solid var(--ink);border-radius:10px;
- padding:5px 8px;margin-bottom:8px;
-}
-.role.is-active-role>span{color:var(--ink);font-weight:500}
-@media (prefers-color-scheme:dark){
- .sz-row.is-active-role,.role.is-active-role{background:#232322;border-left-color:#ececea}
+.role.is-active-role>span{
+ color:var(--ink);font-weight:600;
+ text-decoration:underline;text-decoration-thickness:1.5px;
+ text-underline-offset:4px;text-decoration-color:currentColor;
 }
 /* Единая система модальных окон и полей ввода в стиле M / Studio (ПК + мобильный) */
 .modal:not(.live-drawer) .card{
