@@ -1612,13 +1612,13 @@ function slideHTML(sl,i,ed){
    const R=mirrorBox(sl,G,source);
    const pi=sl.img[e.s],ph=photos[pi],ps=sl.pos[e.s]||{x:50,y:40},fx=sl.fx?.[e.s],blend=fx?.blend&&fx.blend!=='normal'?`mix-blend-mode:${fx.blend};`:'';
    const contain=isPhotoContain(sl,e.s);
-   const bgNone=contain||ph?.transparent||fx?.blend==='multiply'||fx?.blend==='screen'||(fx?.eraser&&fx.eraser!=='none')?'background-color:transparent;':'';
+   const bgNone=contain||ph?.transparent||(fx?.eraser&&fx.eraser!=='none')?'background-color:transparent;':'';
    const isFramed=fx&&['polaroid','film_frame'].includes(fx.effect);
    const cachedUrl=ed&&ph?.url&&fx&&window.EditorialFX?.getCached?window.EditorialFX.getCached(ph.url,{...fx,transparent:ph.transparent,pos:isFramed?ps:null},900):null;
    const drawUrl=cachedUrl||ph?.url;
    const drawPos=cachedUrl&&isFramed?{x:50,y:50,zoom:1}:(contain&&!ps.zoom?{...ps,x:50,y:50}:ps);
    const phOp=sl.opacity?.[key], phOpCss=phOp!=null&&phOp<100?`opacity:${phOp/100};`:'';
-   o+=`<div class="el ph${ed&&S.sel===e.s?' sel':''}" data-slot="${e.s}" data-k="img${e.s}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;overflow:hidden;${blend}${bgNone}${phOpCss}">${cropLayer(drawUrl,drawPos,contain&&!isFramed)}</div>`;continue}
+   o+=`<div class="el ph${ed&&S.sel===e.s?' sel':''}" data-slot="${e.s}" data-k="img${e.s}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;overflow:hidden;${bgNone}${phOpCss}">${cropLayer(drawUrl,drawPos,contain&&!isFramed)}</div>`;continue}
   if(e.k==='card'){
    const key=e.key||'card';
    if(hid[key])continue;
@@ -1739,8 +1739,8 @@ async function applyPhotoEffects(root,sl,maxDim=900){
   const ph=photos[sl.img[slot]];
   if(!ph?.url)return;
   const contain=isPhotoContain(sl,slot);
-  node.style.mixBlendMode=fx?.blend&&fx.blend!=='normal'?fx.blend:'';
-  node.style.backgroundColor=(contain||ph.transparent||fx?.blend==='multiply'||fx?.blend==='screen'||(fx?.eraser&&fx.eraser!=='none'))?'transparent':'';
+  node.style.mixBlendMode='';
+  node.style.backgroundColor=(contain||ph.transparent||(fx?.eraser&&fx.eraser!=='none'))?'transparent':'';
   const img=node.querySelector('.crop-image');
   if(!img)return;
   if(!fx||!window.EditorialFX.hasActiveFx(fx)){
@@ -2130,11 +2130,13 @@ $('b-align').onclick=()=>{
   };
  };
  $('mcard').innerHTML='<div class="row layer-header"><b>Вид текста</b><button class="btn sm" id="align-close">Закрыть</button></div>'
-  +'<div class="align-grid">'
+  +'<div class="align-stack">'
+  +'<div class="align-pair">'
   +'<div class="align-col"><div class="lab">Выравнивание</div><div class="opts align-row" id="align-options"></div></div>'
   +(isTb?'<div class="align-col"><div class="lab">По вертикали</div><div class="opts align-row" id="valign-options"></div></div>':'')
   +'</div>'
-  +(isTb?'<div class="align-grid" style="margin-top:8px"><div class="align-col"><div class="lab">Регистр</div><div class="opts align-row" id="case-options"></div></div><div class="align-col"><div class="lab">Поворот</div><div class="opts align-row" id="rot-options"></div></div></div>':'');
+  +(isTb?'<div class="align-col"><div class="lab">Регистр</div><div class="opts align-row" id="case-options"></div></div><div class="align-col"><div class="lab">Поворот</div><div class="opts align-row" id="rot-options"></div></div>':'')
+  +'</div>';
  $('align-close').onclick=()=>closeLiveDrawer();
  const hOpts=layer.hasAttribute('data-caption')
   ? [['left','По левому краю',alignIcons.left],['center','По центру',alignIcons.center],['right','По правому краю',alignIcons.right],['justify','По ширине',alignIcons.justify]]
@@ -2168,7 +2170,7 @@ function openFxPanel(){
  let activeCat=effects.find(e=>e.id===cur.effect)?.cat||'Цвет и тон';
  if(!cats.includes(activeCat))activeCat='Цвет и тон';
  const hasLight=cur.exposure!==0||cur.grain>0||cur.blur>0;
- const hasBg=(cur.blend&&cur.blend!=='normal')||(cur.eraser&&cur.eraser!=='none');
+ const hasBg=!!(cur.eraser&&cur.eraser!=='none');
  const curEffObj=effects.find(e=>e.id===cur.effect);
  const isMobFx=mobileTools.matches;
  modal.dataset.drawer='fx';
@@ -2200,9 +2202,7 @@ function openFxPanel(){
     <div class="fx-inline-range"><span>Блюр</span><input type="range" id="fx-bl" min="0" max="10" step="0.5" value="${cur.blur}"><b id="fx-blv">${cur.blur}</b></div>
    </div>
    <div data-mpane="bg" hidden class="fx-bg-compact">
-    <div class="lab" style="margin:0 0 4px;font-size:11px">Наложение</div>
-    <div class="opts fx-strip" id="fx-blend" style="margin-bottom:8px"></div>
-    <div class="lab" style="margin:0 0 4px;font-size:11px">Убрать цвет фона</div>
+    <div class="lab" style="margin:0 0 6px;font-size:11.5px">Убрать цвет фона</div>
     <div class="opts fx-strip" id="fx-eraser"></div>
     <div id="fx-eraser-opts" ${cur.eraser==='none'?'hidden':''} class="fx-inline-range">
      <label id="fx-ec-wrap" ${cur.eraser==='custom'?'':'hidden'}>Цвет<input type="color" id="fx-ec" value="${cur.eraserColor||'#ffffff'}"></label>
@@ -2256,11 +2256,9 @@ function openFxPanel(){
   </details>
 
   <details class="fx-acc" ${hasBg?'open':''}>
-   <summary><span>Удаление фона и наложение ${hasBg?'<i class="fx-dot"></i>':''}</span><span class="fx-chev">▾</span></summary>
+   <summary><span>Удаление фона (ластик) ${hasBg?'<i class="fx-dot"></i>':''}</span><span class="fx-chev">▾</span></summary>
    <div class="fx-acc-body">
-    <div class="lab" style="margin-top:2px">Наложение</div>
-    <div class="opts" id="fx-blend"></div>
-    <div class="lab" style="margin-top:8px">Волшебный ластик (прозрачный фон)</div>
+    <div class="lab" style="margin-top:2px">Убрать цвет фона</div>
     <div class="opts" id="fx-eraser"></div>
     <div id="fx-eraser-opts" ${cur.eraser==='none'?'hidden':''} style="margin-top:6px">
      <div class="row" style="justify-content:space-between;font-size:12px">
@@ -2289,11 +2287,10 @@ function openFxPanel(){
  $('fx-close').onclick=()=>{closeLiveDrawer();commit()};
  $('fx-copy').onclick=()=>{fxClipboard=structuredClone(getFx());$('fx-paste').disabled=false;toast('Эффект скопирован — выберите другое фото и нажмите «Вставить»')};
  $('fx-paste').onclick=()=>{if(!fxClipboard)return;sl.fx ||= {};sl.fx[slot]=structuredClone(fxClipboard);commit();renderMain();renderStrip();openFxPanel();toast('Эффект вставлен')};
- optGroup('fx-blend',[['normal','Обычный'],['multiply','Multiply (без белого)'],['screen','Screen (без черного)']],cur.blend||'normal',v=>{setFx({blend:v},true)});
  optGroup('fx-eraser',[['none','Нет'],['white','Белый'],['black','Черный'],['custom','Свой цвет']],cur.eraser||'none',v=>{
   $('fx-eraser-opts').hidden=v==='none';
   $('fx-ec-wrap').hidden=v!=='custom';
-  setFx({eraser:v},true);
+  setFx({eraser:v,blend:'normal'},true);
  });
  $('fx-ec').oninput=e=>setFx({eraserColor:e.target.value});
  $('fx-ec').onchange=()=>commit();
@@ -3393,6 +3390,10 @@ function refreshSections(){
  document.body.dataset.section=activeSection||'';
  const current=names.get(activeSection)||[];
  sections.forEach(g=>g.classList.toggle('phone-current',current.includes(g)));
+ for(const group of current){
+  const pairs=group.querySelector('.pd');
+  if(pairs)pairs.open=true;
+ }
  $('phone-options').hidden=!!activeSection;
  $('phone-back').hidden=!activeSection;
  $('phone-back').textContent=sectionReturnTo==='quick'?'← Назад к тексту':sectionReturnTo==='add'?'← Назад':'← Все настройки';
@@ -3874,45 +3875,35 @@ async function renderPNG(i,scale){
     }
    }
   }));
-  /* Собираем фото с режимами наложения Multiply/Screen (запечем на canvas после html2canvas) и переводим contain/eraser в точный <img>, чтобы html2canvas не искажал и не терял прозрачность */
-  const blendPhotos=[];
+  /* Переводим фото с режимом «Целиком» или ластиком в точный <img>, чтобы html2canvas сохранял прозрачность и геометрию 1-в-1 */
   await Promise.all([...box.querySelectorAll('.ph[data-slot]')].map(async node=>{
    const slot=+node.dataset.slot, fx=sl.fx?.[slot];
    const img=node.querySelector('.crop-image');
    const bg=img?.style.backgroundImage||'';
    const m=bg.match(/url\(["']?([^"')]+)["']?\)/);
    const url=m?m[1]:photos[sl.img[slot]]?.url;
-   if(!url)return;
+   if(!url||!img)return;
    const isFramed=!!(fx&&['polaroid','film_frame'].includes(fx.effect));
    const contain=isPhotoContain(sl,slot)&&!isFramed;
-   const hasBlend=!!(fx&&['multiply','screen'].includes(fx.blend));
    const hasEraser=!!(fx&&fx.eraser&&fx.eraser!=='none');
-   if(!hasBlend&&!contain&&!hasEraser)return;
+   if(!contain&&!hasEraser)return;
    const rawPos=sl.pos[slot]||{x:50,y:40};
    const pos=isFramed?{x:50,y:50,zoom:1}:(contain&&!rawPos.zoom?{...rawPos,x:50,y:50,zoom:1}:{x:50,y:40,zoom:1,...rawPos});
-   const bx=parseFloat(node.style.left)||node.offsetLeft;
-   const by=parseFloat(node.style.top)||node.offsetTop;
    const rw=parseFloat(node.style.width)||node.offsetWidth;
    const rh=parseFloat(node.style.height)||node.offsetHeight;
-   const opacity=(sl.opacity?.['img'+slot]??100)/100;
    try{
     const im=await loadImgSafe(url);
-    if(hasBlend){
-     blendPhotos.push({im,blend:fx.blend,x:bx,y:by,w:rw,h:rh,pos,contain,opacity});
-     node.style.visibility='hidden';
-    }else if(img){
-     const zoom=pos.zoom||1, px=(pos.x??50)/100, py=(pos.y??40)/100;
-     const boxW=rw*zoom, boxH=rh*zoom;
-     const boxX=(1-zoom)*px*rw, boxY=(1-zoom)*py*rh;
-     const sc=contain?Math.min(boxW/im.naturalWidth,boxH/im.naturalHeight):Math.max(boxW/im.naturalWidth,boxH/im.naturalHeight);
-     const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
-     const dx=boxX+(boxW-dw)*px, dy=boxY+(boxH-dh)*py;
-     const pic=document.createElement('img');
-     pic.src=url;
-     pic.style.cssText=`position:absolute;left:${dx}px;top:${dy}px;width:${dw}px;height:${dh}px;max-width:none;max-height:none;display:block;pointer-events:none`;
-     node.style.backgroundColor='transparent';
-     img.replaceWith(pic);
-    }
+    const zoom=pos.zoom||1, px=(pos.x??50)/100, py=(pos.y??40)/100;
+    const boxW=rw*zoom, boxH=rh*zoom;
+    const boxX=(1-zoom)*px*rw, boxY=(1-zoom)*py*rh;
+    const sc=contain?Math.min(boxW/im.naturalWidth,boxH/im.naturalHeight):Math.max(boxW/im.naturalWidth,boxH/im.naturalHeight);
+    const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
+    const dx=boxX+(boxW-dw)*px, dy=boxY+(boxH-dh)*py;
+    const pic=document.createElement('img');
+    pic.src=url;
+    pic.style.cssText=`position:absolute;left:${dx}px;top:${dy}px;width:${dw}px;height:${dh}px;max-width:none;max-height:none;display:block;pointer-events:none`;
+    node.style.backgroundColor='transparent';
+    img.replaceWith(pic);
    }catch(_){}
   }));
   const topOv=box.querySelector('.paper-top-ov');
@@ -3937,29 +3928,6 @@ async function renderPNG(i,scale){
     }
    }
   }),15000,'render-timeout');
-  if(blendPhotos.length){
-   const ctx=c.getContext('2d');
-   const sx=c.width/F.w, sy=c.height/F.h;
-   for(const bp of blendPhotos){
-    try{
-     const im=bp.im;
-     if(!im||!im.naturalWidth||!im.naturalHeight)continue;
-     const bx=bp.x*sx, by=bp.y*sy, rw=bp.w*sx, rh=bp.h*sy;
-     const zoom=bp.pos.zoom||1, px=(bp.pos.x??50)/100, py=(bp.pos.y??40)/100;
-     const boxW=rw*zoom, boxH=rh*zoom;
-     const boxX=bx+(1-zoom)*px*rw, boxY=by+(1-zoom)*py*rh;
-     const sc=bp.contain?Math.min(boxW/im.naturalWidth,boxH/im.naturalHeight):Math.max(boxW/im.naturalWidth,boxH/im.naturalHeight);
-     const dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
-     const dx=boxX+(boxW-dw)*px, dy=boxY+(boxH-dh)*py;
-     ctx.save();
-     ctx.beginPath();ctx.rect(bx,by,rw,rh);ctx.clip();
-     ctx.globalCompositeOperation=bp.blend;
-     ctx.globalAlpha=bp.opacity;
-     ctx.drawImage(im,dx,dy,dw,dh);
-     ctx.restore();
-    }catch(_){}
-   }
-  }
   if(sl.paper&&sl.paper.layer==='top'&&sl.paper.opacity>0){
    try{
     const img=await loadPaperTexture(sl.paper.texture||DEFAULT_PAPER);
@@ -4555,12 +4523,36 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .layer-row:hover .layer-txt{text-decoration:underline;text-underline-offset:2px}
 .phone-dock,.glass-op-bar,.mob-paste-pill{display:none}
 .lay-ic{display:none}
-/* Графический «Вид текста» (ПК + мобилка) */
-.align-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-.align-col .lab{margin-bottom:5px;font-size:11.5px}
-.align-row{display:flex;flex-wrap:nowrap;gap:5px}
-.align-ic-btn{flex:1;min-width:0;height:36px!important;min-height:36px!important;padding:0 6px!important;border-radius:10px!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:12px!important}
-.align-ic-btn svg{width:17px;height:17px;flex:none}
+/* Графический «Вид текста» (ПК + мобилка): равные ячейки без обрезки подписей */
+.align-stack{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.align-pair{display:flex;flex-direction:column;gap:12px}
+.align-col .lab{margin-bottom:6px;font-size:12px}
+.align-row{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%}
+.align-ic-btn{width:100%;min-width:0;height:36px!important;min-height:36px!important;padding:0 4px!important;border-radius:10px!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:12px!important;font-weight:500;white-space:nowrap}
+.align-ic-btn svg{width:18px;height:18px;flex:none}
+.modal.live-drawer .layer-header .btn.sm{border-radius:10px;min-height:32px;height:32px;padding:0 12px;font-size:12.5px}
+@media(max-width:700px){
+ .align-stack{gap:8px;margin-top:4px}
+ .align-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .align-col .lab{margin-bottom:4px;font-size:11px}
+ /* Мобильные Шрифтовые пары: сразу раскрыты, 2 колонки + последняя нечетная на всю ширину */
+ body[data-panel=settings][data-section="Шрифтовые пары"] details.pd summary{display:none!important}
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px;
+ }
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair{
+  background:var(--mob-btn)!important;border:1px solid var(--mob-btn-bd)!important;
+  border-radius:11px!important;padding:8px 10px!important;min-height:52px;justify-content:center;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+ }
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair[aria-pressed=true]{
+  background:var(--mob-ink)!important;color:var(--mob-btn)!important;border-color:var(--mob-ink)!important;box-shadow:none!important;
+ }
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair[aria-pressed=true] small{color:var(--mob-btn)!important;opacity:.72}
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair span{font-size:14.5px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair small{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-panel=settings][data-section="Шрифтовые пары"] #o-pairs .pair:last-child:nth-child(odd){grid-column:1 / -1}
+}
 @media(min-width:701px){
  .grid-mob-wrap{display:block}
  .grid-mob-right .grid-sub{margin-top:12px}
