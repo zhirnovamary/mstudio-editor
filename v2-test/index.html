@@ -4047,8 +4047,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .pv-nav:disabled{opacity:.22;cursor:default;box-shadow:none}
 @media(max-width:700px){.pv-nav{width:34px;height:34px;font-size:19px;opacity:.85}.pv-prev{left:8px}.pv-next{right:8px}}
 .pv-dots{flex:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:12px 14px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap;background:var(--pv-bg);border-top:1px solid var(--pv-line)}
-.pv-dots button{width:6px;height:6px;border-radius:99px;border:0;padding:0;background:var(--pv-mut);opacity:.35;cursor:pointer;transition:width .18s,opacity .15s,background .15s}
-.pv-dots button[aria-current=true]{width:18px;background:var(--pv-ink);opacity:1}
+.pv-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--pv-mut);opacity:.32;cursor:pointer;transition:opacity .15s,background .15s}
+.pv-dots button[aria-current=true]{background:var(--pv-ink);opacity:1}
 /* ===== v50: Десктоп Прозрачность + Мобильный UX 2.0 (Компактные горизонтальные шторки + Lightroom + Manrope) ===== */
 #b-op-wrap:not([hidden]){display:inline-flex;align-items:center;gap:6px}
 #b-op{width:76px;height:18px;margin:0}
@@ -4333,6 +4333,15 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  .fx-inline-range b{font-variant-numeric:tabular-nums;font-weight:500;min-width:30px;text-align:right}
  .align-ic-btn{background:var(--mob-btn)!important;color:var(--mob-ink)!important;border:1px solid var(--mob-btn-bd)!important}
  .align-ic-btn[aria-pressed=true]{background:var(--mob-ink)!important;color:var(--mob-btn)!important;border-color:var(--mob-ink)!important}
+ /* Тост-уведомление строго по центру экрана в 1 строку, чтобы не перекрывать док и плашку «Вставить» */
+ .toast{
+  top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);
+  width:max-content;max-width:calc(100vw - 32px);
+  padding:9px 16px;border-radius:11px;
+  font-size:12.5px;font-weight:500;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+  background:rgba(21,21,21,.92);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:30;
+ }
 }
 </style>
 </body>
