@@ -195,7 +195,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
   <div class="grp" data-section="Текстуры">
     <div class="lab">Текстуры</div>
     <div id="paper-textures" aria-label="Выбор текстуры"></div>
-    <label class="paper-local">Своя текстура <input id="paper-file" type="file" accept="image/*"></label>
+    <label class="paper-local">Своя текстура <input id="paper-file" type="file" accept="image/*,.heic,.heif"></label>
     <div class="opts" id="o-paper"></div>
     <div class="opts" id="o-paper-layer" style="margin-top:6px"></div>
     <label class="toggle" id="paper-all-option"><input id="paper-all" type="checkbox"> Применить ко всем слайдам</label>
@@ -701,12 +701,12 @@ const paperCache=new Map();
 async function loadPaperTexture(id){
  const texture=paperTextures.get(id);
  if(!texture)throw Error('Не найдена текстура');
- if(texture.image)return texture.image;
+ if(texture.image&&texture.image.naturalWidth)return texture.image;
  if(!texture.loading){
-  const image=new Image();
-  image.crossOrigin='anonymous';
-  image.src=texture.url;
-  texture.loading=image.decode().then(()=>texture.image=image).catch(error=>{
+  texture.loading=loadImgSafe(texture.url,10000).then(img=>{
+   texture.image=img;
+   return img;
+  }).catch(error=>{
    delete texture.loading;
    throw error;
   });
@@ -725,7 +725,7 @@ function paperBackground(paper, color, format) {
   const ctx=canvas.getContext('2d');
   ctx.fillStyle=color;
   ctx.fillRect(0,0,format.w,format.h);
-  ctx.globalCompositeOperation=paper.mode;
+  ctx.globalCompositeOperation=paper.mode||'source-over';
   ctx.globalAlpha=paper.opacity/100;
   const scale=Math.max(format.w/paperImage.naturalWidth,format.h/paperImage.naturalHeight);
   const w=paperImage.naturalWidth*scale, h=paperImage.naturalHeight*scale;
@@ -1712,7 +1712,9 @@ const H=[], R=[];let saveTimer=null, draftLoaded=false;const snap=()=>JSON.strin
 function flushSaveNow(){
  if(!draftLoaded||!window.EditorAutosave)return;
  clearTimeout(saveTimer);
- window.EditorAutosave.saveDraft(S,photos,()=>toast('Память браузера переполнена для автосохранения — скачайте готовые слайды'));
+ const customPapers=[];
+ for(const [id,t] of paperTextures){if(id.startsWith('local-paper-')&&t?.url)customPapers.push(Object.assign(t,{id}))}
+ window.EditorAutosave.saveDraft(S,photos,()=>toast('Память браузера переполнена для автосохранения — скачайте готовые слайды'),customPapers);
 }
 function scheduleSave(){
  if(!draftLoaded||!window.EditorAutosave)return;
@@ -1912,7 +1914,7 @@ function slideHTML(sl,i,ed){
   }
   o=layers.innerHTML;
  }
- return `<div class="sl${ed?' ed':''}" style="width:${G.F.w}px;height:${G.F.h}px;background:${C.bg}${paper?';background-image:url('+paper+')':''}">${o}</div>`}
+ return `<div class="sl${ed?' ed':''}" style="width:${G.F.w}px;height:${G.F.h}px;background-color:${C.bg}${paper?`;background-image:url('${paper}');background-size:cover;background-position:center`:''}">${o}</div>`}
 
 /* render */
 const frame=$('frame'),stage=$('stage');
@@ -2981,14 +2983,16 @@ $('paper-file').onchange=async e=>{
  const id='local-paper-'+(++paperLocalId);
  const localNames={'Texturelabs_Paper_237L':'Теплая светлая бумага','Texturelabs_Paper_241L':'Светло-серая бумага'};
  const stem=file.name.replace(/\.[^.]+$/,'');
- const url=URL.createObjectURL(file);
  const activeSlide=S.slides[S.cur], revision=paperRevision;
- paperTextures.set(id,{label:localNames[stem]||stem,url});
+ let url='', _blob=null;
  try{
+  const media=await fileToMediaUrl(file);
+  url=media.url;_blob=media._blob||null;
+  paperTextures.set(id,{label:localNames[stem]||stem,url,_blob});
   await loadPaperTexture(id);
  }catch{
   paperTextures.delete(id);
-  URL.revokeObjectURL(url);
+  if(url)URL.revokeObjectURL(url);
   return toast('Не удалось открыть текстуру. Попробуйте JPEG или PNG.');
  }
  if(activeSlide===S.slides[S.cur]&&revision===paperRevision)await choosePaperTexture(id);
@@ -4071,6 +4075,9 @@ async function renderPNG(i,scale){
    effScale=Math.min(scale,Math.sqrt(3_250_000/(F.w*F.h)));
   }
  }
+ if(sl.paper&&sl.paper.opacity>0){
+  try{await loadPaperTexture(sl.paper.texture||DEFAULT_PAPER)}catch(_){}
+ }
  const box=document.createElement('div');box.id='render-png-box';box.style.cssText='position:fixed;left:-20000px;top:0;z-index:-1';box.innerHTML=slideHTML(sl,i,false);if(box.firstElementChild)box.firstElementChild.style.position='relative';document.body.appendChild(box);
  let c=null;
  try{
@@ -4156,13 +4163,15 @@ async function renderPNG(i,scale){
     const img=await loadPaperTexture(sl.paper.texture||DEFAULT_PAPER);
     const ctx=c.getContext('2d');
     ctx.save();
+    /* html2canvas оставляет на ctx матрицу scale(effScale) + translate(-boxX, -boxY) = translate(+20000, 0), поэтому обязательно сбрасываем в единичную */
+    ctx.setTransform(1,0,0,1,0,0);
     ctx.globalCompositeOperation=sl.paper.mode==='source-over'?'source-over':(sl.paper.mode||'multiply');
-    ctx.globalAlpha=(sl.paper.opacity??40)/100;
+    ctx.globalAlpha=clamp((sl.paper.opacity??40)/100,0,1);
     const sc=Math.max(c.width/img.naturalWidth,c.height/img.naturalHeight);
     const w=img.naturalWidth*sc,h=img.naturalHeight*sc;
     ctx.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);
     ctx.restore();
-   }catch(_){}
+   }catch(err){console.error('paper top export error:',err)}
   }
   let blob=null;
   try{
@@ -4379,6 +4388,14 @@ if(window.EditorAutosave){
  window.EditorAutosave.loadDraft().then(draft=>{
   if(draft?.state?.slides?.length){
    if(draft.photos?.length)photos=draft.photos;
+   if(draft.customPapers?.length){
+    for(const cp of draft.customPapers){
+     if(!cp?.id||!cp.url)continue;
+     paperTextures.set(cp.id,{label:cp.label||cp.id,url:cp.url,_blob:cp._blob,_id:cp._id,_savedInDb:!!cp._savedInDb});
+     const m=cp.id.match(/^local-paper-(\d+)$/);
+     if(m)paperLocalId=Math.max(paperLocalId,Number(m[1]));
+    }
+   }
    const st=draft.state;
    if(st.presetRev!==3){
     if(st.drafts){delete st.drafts.collage;delete st.drafts.archive;}
@@ -4397,6 +4414,12 @@ if(window.EditorAutosave){
    H.length=0;R.length=0;
    H.push(JSON.stringify({...S,cur:undefined,sel:null,pick:null}));
    syncControls();renderAll();
+   const usedPapers=new Set();
+   for(const sl of S.slides){if(sl.paper?.opacity>0)usedPapers.add(sl.paper.texture||DEFAULT_PAPER)}
+   if(S.drafts){for(const d of Object.values(S.drafts)){for(const sl of (d?.slides||[])){if(sl.paper?.opacity>0)usedPapers.add(sl.paper.texture||DEFAULT_PAPER)}}}
+   if(usedPapers.size){
+    Promise.all([...usedPapers].map(id=>loadPaperTexture(id).catch(()=>{}))).then(()=>{syncPaper();renderAll()});
+   }
    toast('Черновик восстановлен');
   }
  }).catch(()=>{}).finally(()=>{draftLoaded=true});

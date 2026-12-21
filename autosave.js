@@ -64,7 +64,7 @@
     return { type: 'idb', id: p._id, transparent: !!p.transparent };
   }
 
-  async function saveDraftNow(state, photos, onError) {
+  async function saveDraftNow(state, photos, onError, customPapers) {
     try {
       const db = await openDB();
       const photoRefs = [];
@@ -72,13 +72,18 @@
         const ref = await putPhotoIfNeeded(db, p);
         photoRefs.push(ref || { type: 'missing' });
       }
+      const paperRefs = [];
+      for (const tp of customPapers || []) {
+        const ref = await putPhotoIfNeeded(db, tp);
+        if (ref) paperRefs.push({ id: tp.id, label: tp.label, ref });
+      }
       const cleanState = JSON.parse(
         JSON.stringify({ ...state, sel: null, pick: null })
       );
       await new Promise((resolve, reject) => {
         const tx = db.transaction(DRAFT_STORE, 'readwrite');
         tx.objectStore(DRAFT_STORE).put(
-          { version: 2, state: cleanState, photoRefs, savedAt: Date.now() },
+          { version: 2, state: cleanState, photoRefs, paperRefs, savedAt: Date.now() },
           KEY
         );
         tx.oncomplete = resolve;
@@ -99,8 +104,8 @@
     }
   }
 
-  function saveDraft(state, photos, onError) {
-    saveQueue = saveQueue.then(() => saveDraftNow(state, photos, onError)).catch(() => false);
+  function saveDraft(state, photos, onError, customPapers) {
+    saveQueue = saveQueue.then(() => saveDraftNow(state, photos, onError, customPapers)).catch(() => false);
     return saveQueue;
   }
 
@@ -156,7 +161,23 @@
             })
             .filter(Boolean);
         }
-        return { state: data.state, photos: restoredPhotos, savedAt: data.savedAt };
+        let restoredPapers = null;
+        if (Array.isArray(data.paperRefs) && data.paperRefs.length) {
+          restoredPapers = [];
+          for (const entry of data.paperRefs) {
+            const ref = entry?.ref;
+            if (!entry?.id || !ref) continue;
+            if (ref.type === 'idb' && ref.id) {
+              const blob = await getPhotoBlob(db, ref.id);
+              if (blob) {
+                restoredPapers.push({ id: entry.id, label: entry.label || entry.id, url: URL.createObjectURL(blob), _blob: blob, _id: ref.id, _savedInDb: true });
+              }
+            } else if (ref.type === 'url' && ref.url) {
+              restoredPapers.push({ id: entry.id, label: entry.label || entry.id, url: ref.url });
+            }
+          }
+        }
+        return { state: data.state, photos: restoredPhotos, customPapers: restoredPapers, savedAt: data.savedAt };
       }
     } catch (_) {}
     /* Аварийное восстановление текстов/раскладок из localStorage */
