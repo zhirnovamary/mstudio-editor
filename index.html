@@ -78,6 +78,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-
 button,input,select{font:inherit;color:inherit;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if(window.navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('pwa-standalone');</script>
 </head>
 <body>
 <style>
@@ -4893,6 +4894,33 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  .modal:not(.live-drawer) .card .btn.dark{background:#ececea;color:#151515;border-color:#ececea}
  .modal .mob-text-area,.modal #word-input,.modal .txt,.modal .word-preview{background:#242423;border-color:rgba(255,255,255,.10);color:#ececea}
  .modal .mob-text-area:focus,.modal #word-input:focus,.modal .txt:focus{border-color:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+}
+/* Безопасные отступы для iOS PWA (display-mode: standalone): уводим шапку из-под блюра статус-бара iOS и поднимаем нижний док/шторки над скруглениями iPhone, не меняя вид в Safari */
+@media (max-width:700px) and (display-mode:standalone){
+ .phone-nav{padding:max(22px,calc(env(safe-area-inset-top) + 14px)) 14px 8px!important}
+ .phone-dock:not([hidden]),.phone-quick:not([hidden]){padding:8px 14px max(28px,calc(env(safe-area-inset-bottom) + 20px))!important}
+ body[data-panel=settings] .side,body[data-panel=layouts] .top,body[data-panel=add] .top,body[data-panel=export] .top{
+  padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
+ }
+ .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
+ body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
+ body[data-panel=slide] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
+ .pv-top{padding-top:max(22px,calc(env(safe-area-inset-top) + 14px))}
+ .pv-bottom{padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px))}
+ .modal.top-sheet{padding-top:max(22px,calc(env(safe-area-inset-top) + 14px))}
+}
+@media (max-width:700px){
+ .pwa-standalone .phone-nav{padding:max(22px,calc(env(safe-area-inset-top) + 14px)) 14px 8px!important}
+ .pwa-standalone .phone-dock:not([hidden]),.pwa-standalone .phone-quick:not([hidden]){padding:8px 14px max(28px,calc(env(safe-area-inset-bottom) + 20px))!important}
+ .pwa-standalone body[data-panel=settings] .side,.pwa-standalone body[data-panel=layouts] .top,.pwa-standalone body[data-panel=add] .top,.pwa-standalone body[data-panel=export] .top{
+  padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important;
+ }
+ .pwa-standalone .modal.live-drawer .card{padding:12px 14px max(34px,calc(env(safe-area-inset-bottom) + 26px))!important}
+ .pwa-standalone body[data-panel=slide] #slide-actions{padding:12px 14px max(72px,calc(env(safe-area-inset-bottom) + 64px))!important}
+ .pwa-standalone body[data-panel=slide] .editor-footer{left:14px;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}
+ .pwa-standalone .pv-top{padding-top:max(22px,calc(env(safe-area-inset-top) + 14px))}
+ .pwa-standalone .pv-bottom{padding-bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px))}
+ .pwa-standalone .modal.top-sheet{padding-top:max(22px,calc(env(safe-area-inset-top) + 14px))}
 }
 </style>
 </body>
