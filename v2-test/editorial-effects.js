@@ -104,6 +104,9 @@
     c.getContext('2d').drawImage(src, 0, 0);
     return c;
   }
+  function freeCanvas(c) {
+    if (c) { c.width = 0; c.height = 0; }
+  }
   function drawCover(ctx, src, dx, dy, dw, dh, zoom = 1, shiftX = 0, shiftY = 0, pos = null) {
     ctx.save();
     ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
@@ -161,10 +164,12 @@
         }
       }
       ctx.putImageData(out, 0, 0);
+      freeCanvas(src);
     } else if (id === 'scanner_drag') {
       const src = cloneCanvas(ctx.canvas);
       const splitY = Math.round(h * (0.62 - 0.18 * amt));
       ctx.drawImage(src, 0, splitY, w, 2, 0, splitY, w, h - splitY);
+      freeCanvas(src);
     } else if (id === 'mirror_frag') {
       const src = cloneCanvas(ctx.canvas);
       const strips = 5, sw = w / strips, shift = Math.round(h * 0.06 * amt);
@@ -175,11 +180,13 @@
         ctx.lineWidth = Math.max(1, w * 0.003);
         ctx.beginPath(); ctx.moveTo(i * sw, 0); ctx.lineTo(i * sw, h); ctx.stroke();
       }
+      freeCanvas(src);
     } else if (id === 'frosted_glass') {
       const src = cloneCanvas(ctx.canvas);
       ctx.filter = `blur(${Math.max(2, Math.round(w * 0.014 * amt))}px)`;
       ctx.drawImage(src, 0, 0); ctx.filter = 'none';
       ctx.fillStyle = `rgba(255,255,255,${0.14 * amt})`; ctx.fillRect(0, 0, w, h);
+      freeCanvas(src);
     } else if (id === 'motion_blur' || id === 'drag_shutter') {
       const src = cloneCanvas(ctx.canvas);
       const steps = 8, dist = Math.max(6, Math.round(w * 0.045 * amt));
@@ -190,6 +197,7 @@
         ctx.drawImage(src, (dist * k) / steps, 0);
       }
       ctx.restore();
+      freeCanvas(src);
     } else if (id === 'zoom_burst') {
       const src = cloneCanvas(ctx.canvas);
       ctx.save();
@@ -199,6 +207,7 @@
         ctx.drawImage(src, (w - w * sc) / 2, (h - h * sc) / 2, w * sc, h * sc);
       }
       ctx.restore();
+      freeCanvas(src);
     } else if (id === 'double_exp') {
       const src = cloneCanvas(ctx.canvas);
       ctx.save();
@@ -207,6 +216,7 @@
       ctx.translate(w, 0); ctx.scale(-1, 1);
       ctx.drawImage(src, -w * 0.08 * amt, -h * 0.04 * amt, w * 1.12, h * 1.12);
       ctx.restore();
+      freeCanvas(src);
     } else if (id === 'strobe') {
       const src = cloneCanvas(ctx.canvas);
       ctx.save();
@@ -216,6 +226,7 @@
         ctx.drawImage(src, Math.round(w * 0.055 * k * amt), 0);
       }
       ctx.restore();
+      freeCanvas(src);
     } else if (id === 'lensbaby') {
       const src = cloneCanvas(ctx.canvas);
       const blurred = document.createElement('canvas');
@@ -228,6 +239,7 @@
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       bctx.fillStyle = g; bctx.fillRect(0, 0, w, h);
       ctx.drawImage(blurred, 0, 0);
+      freeCanvas(src); freeCanvas(blurred);
     }
   }
 
@@ -381,6 +393,7 @@
         ctx.drawImage(snap, 0, 0);
         ctx.filter = 'none';
         ctx.restore();
+        freeCanvas(snap);
         const v = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
         v.addColorStop(0, 'rgba(0,0,0,0)');
         v.addColorStop(1, `rgba(0,0,0,${(0.18 * amt).toFixed(3)})`);
@@ -416,6 +429,7 @@
       ctx.globalAlpha = 0.25 * amt;
       ctx.filter = `blur(${Math.max(1.5, w * 0.004)}px)`;
       ctx.drawImage(snap, 0, 0); ctx.filter = 'none';
+      freeCanvas(snap);
     } else if (id === 'analog_flash' && amt > 0) {
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       grad.addColorStop(0, `rgba(255,244,220,${0.26 * amt})`); grad.addColorStop(0.55, 'rgba(0,0,0,0)'); grad.addColorStop(1, `rgba(15,10,5,${0.48 * amt})`);
@@ -481,6 +495,7 @@
       ctx.clip();
       ctx.drawImage(snap, 0, 0);
       ctx.restore();
+      freeCanvas(snap);
     } else if (id === 'photo_tape') {
       // Кадр в белой рамке, приклеенный полупрозрачным матовым скотчем сверху и снизу
       const snap = cloneCanvas(ctx.canvas);
@@ -488,6 +503,7 @@
       ctx.fillStyle = '#edeae2';
       ctx.fillRect(0, 0, w, h);
       drawCover(ctx, snap, pad, pad, w - pad * 2, h - pad * 2);
+      freeCanvas(snap);
       ctx.fillStyle = `rgba(246,243,232,${0.55 + 0.25 * amt})`;
       ctx.strokeStyle = 'rgba(0,0,0,0.06)';
       const tw = w * 0.34, th = Math.max(22, h * 0.055);
@@ -498,6 +514,7 @@
     } else if (id === 'halftone' && amt > 0) {
       const snap = cloneCanvas(ctx.canvas);
       const sData = snap.getContext('2d').getImageData(0, 0, w, h).data;
+      freeCanvas(snap);
       const step = Math.max(6, Math.round(w / 75));
       ctx.fillStyle = '#f5f2ea'; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#141414';
@@ -539,6 +556,7 @@
       ctx.fillStyle = '#f8f6f0';
       ctx.fillRect(0, 0, w, h);
       drawCover(ctx, snap, pad, pad, w - pad * 2, h - pad - bot, 1, 0, 0, opts.pos);
+      freeCanvas(snap);
       ctx.strokeStyle = 'rgba(0,0,0,0.08)';
       ctx.lineWidth = Math.max(1, Math.round(w * 0.002));
       ctx.strokeRect(pad, pad, w - pad * 2, h - pad - bot);
@@ -586,6 +604,7 @@
       drawRoundedFrame(peek + gap, mainH, 0);
       // Нижний обрезанный кадр
       drawRoundedFrame(peek + gap * 2 + mainH, mainH, -0.08);
+      freeCanvas(snap);
       // Легкие пылинки на черных полях
       ctx.fillStyle = `rgba(255,255,255,${0.28 * amt})`;
       for (let k = 0; k < 18; k++) {
@@ -609,6 +628,7 @@
           ctx.fillText(String(num++).padStart(2, '0') + 'A', x + 2, y - 4);
         }
       }
+      freeCanvas(snap);
     }
     ctx.restore();
   }
