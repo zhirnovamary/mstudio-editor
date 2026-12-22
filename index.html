@@ -370,6 +370,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
   <div class="strip" id="strip"></div>
   <div id="slide-actions" aria-label="Действия со слайдами"><button class="btn" id="b-add">+ Слайд</button><button class="btn" id="b-dup">Дублировать</button><button class="btn" id="b-move-prev" title="Переместить слайд влево" aria-label="Переместить слайд влево">←</button><button class="btn" id="b-move-next" title="Переместить слайд вправо" aria-label="Переместить слайд вправо">→</button><button class="btn" id="b-del">Удалить</button><button class="btn" id="b-undo" title="Отменить действие (⌘Z / Ctrl+Z)">Отменить</button></div>
   <div class="mob-paste-pill" id="mob-paste-pill" hidden><button type="button" id="mob-paste-go"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4.5" y="4" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 4V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.4"/></svg><span id="mob-paste-label">Вставить блок</span></button><button type="button" id="mob-paste-clear" aria-label="Очистить буфер">✕</button></div>
+  <div class="mob-paste-pill" id="mob-fx-paste-pill" hidden><button type="button" id="mob-fx-paste-go"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5l1.4 3.6 3.6 1.4-3.6 1.4L9 12.5l-1.4-3.6L4 7.5l3.6-1.4L9 2.5z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span id="mob-fx-paste-label">Вставить эффект</span></button><button type="button" id="mob-fx-paste-clear" aria-label="Очистить буфер эффекта">✕</button></div>
   <div class="glass-op-bar" id="glass-op-bar" hidden>
     <span id="glass-op-title">Прозрачность</span>
     <input type="range" id="glass-op-range" min="10" max="100" value="100" aria-label="Прозрачность">
@@ -579,8 +580,8 @@ function shapeBgCss(shape,fallback){
  const fill=shape?.fill||fallback;
  const op=(shape?.opacity??100)/100;
  const grad=shape?.grad||'none';
- if(grad==='down')return `linear-gradient(180deg,${hexToRgba(fill,0)} 0%,${hexToRgba(fill,op)} 100%)`;
- if(grad==='up')return `linear-gradient(0deg,${hexToRgba(fill,0)} 0%,${hexToRgba(fill,op)} 100%)`;
+ if(grad==='down')return `linear-gradient(180deg,${hexToRgba(fill,0)} 0%,${hexToRgba(fill,0)} 2%,${hexToRgba(fill,op)} 100%)`;
+ if(grad==='up')return `linear-gradient(0deg,${hexToRgba(fill,0)} 0%,${hexToRgba(fill,0)} 2%,${hexToRgba(fill,op)} 100%)`;
  return op<1?hexToRgba(fill,op):fill;
 }
 function indentCssFor(v){
@@ -1830,7 +1831,7 @@ function slideHTML(sl,i,ed){
    if(e.line){
     o+=`<div class="el shape${pk(key)}" data-line="${e.line}" data-k="${key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px"><div style="position:absolute;top:50%;width:100%;border-top:2px ${e.line} ${fill};opacity:.6"></div></div>`;continue
    }
-   o+=`<div class="el shape${pk(key)}" data-k="${key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px;background:${shapeBgCss(effShape,C.bg)}"></div>`;
+   o+=`<div class="el shape${pk(key)}" data-k="${key}" style="left:${Math.round(R.x)}px;top:${Math.round(R.y)}px;width:${Math.round(R.w)}px;height:${Math.round(R.h)}px;background:${shapeBgCss(effShape,C.bg)};background-repeat:no-repeat;background-size:100% 100%"></div>`;
    continue;
   }
   if(e.k==='bar'){const key='bar'+(e.top?'t':'b');if(hid[key])continue;o+=`<div class="el${pk(key)}" data-k="${key}" style="left:0;top:${Boolean(e.top)!==Boolean(sl.mirY)?0:G.F.h-18}px;width:${G.F.w}px;height:18px;background:${C.acc}"></div>`;continue}
@@ -1949,6 +1950,7 @@ async function applyPhotoEffects(root,sl,maxDim=900){
   if(!img)return;
   if(!fx||!window.EditorialFX.hasActiveFx(fx)){
    const ps=sl.pos[slot]||{x:50,y:40},zoom=ps.zoom||1;
+   node.style.filter='';
    img.style.backgroundImage=`url('${ph.url}')`;
    Object.assign(img.style,{width:`${100*zoom}%`,height:`${100*zoom}%`,left:`${(1-zoom)*ps.x}%`,top:`${(1-zoom)*ps.y}%`,backgroundPosition:`${contain&&!ps.zoom?50:ps.x}% ${contain&&!ps.zoom?50:ps.y}%`,backgroundSize:contain?'contain':'cover'});
    return;
@@ -1960,6 +1962,7 @@ async function applyPhotoEffects(root,sl,maxDim=900){
    /* Пред-декодируем новый кадр до подмены backgroundImage, чтобы фото не моргало при движении ползунка */
    const pre=new Image();pre.src=out;try{await pre.decode()}catch(_){}
    if(root===frame && rev!==fxRev)return;
+   node.style.filter='';
    img.style.backgroundImage=`url('${out}')`;
    if(isFramed)Object.assign(img.style,{width:'100%',height:'100%',left:'0%',top:'0%',backgroundPosition:'50% 50%',backgroundSize:'cover'});
    else{const ps=sl.pos[slot]||{x:50,y:40},zoom=ps.zoom||1;Object.assign(img.style,{width:`${100*zoom}%`,height:`${100*zoom}%`,left:`${(1-zoom)*ps.x}%`,top:`${(1-zoom)*ps.y}%`,backgroundPosition:`${contain&&!ps.zoom?50:ps.x}% ${contain&&!ps.zoom?50:ps.y}%`,backgroundSize:contain?'contain':'cover'});}
@@ -2490,7 +2493,7 @@ function openFxPanel(){
  renderFxList();
  $('fx-none').onclick=()=>{setFx({effect:'none'},true);renderFxList()};
  $('fx-close').onclick=()=>{closeLiveDrawer();commit()};
- $('fx-copy').onclick=()=>{fxClipboard=structuredClone(getFx());$('fx-paste').disabled=false;toast('Эффект скопирован — выберите другое фото и нажмите «Вставить»')};
+ $('fx-copy').onclick=()=>{fxClipboard=structuredClone(getFx());$('fx-paste').disabled=false;syncPick();toast('Эффект скопирован · выберите другое фото и нажмите «Вставить эффект»')};
  $('fx-paste').onclick=()=>{if(!fxClipboard)return;sl.fx ||= {};sl.fx[slot]=structuredClone(fxClipboard);commit();renderMain();renderStrip();openFxPanel();toast('Эффект вставлен')};
  optGroup('fx-eraser',[['none','Нет'],['white','Белый'],['black','Черный'],['custom','Свой цвет']],cur.eraser||'none',v=>{
   $('fx-eraser-opts').hidden=v==='none';
@@ -2740,6 +2743,17 @@ if($('pq-op'))$('pq-op').onclick=()=>{
 };
 if($('mob-paste-go'))$('mob-paste-go').onclick=()=>{pasteElement()};
 if($('mob-paste-clear'))$('mob-paste-clear').onclick=()=>{elementClipboard=null;syncPick();toast('Буфер очищен')};
+if($('mob-fx-paste-go'))$('mob-fx-paste-go').onclick=()=>{
+ if(!fxClipboard)return;
+ const sl=S.slides[S.cur];
+ const phNodes=[...frame.querySelectorAll('.ph[data-slot]')];
+ if(!phNodes.length)return toast('На этом слайде нет фото');
+ let slot=S.pick?.startsWith('img')?Number(S.pick.slice(3)):(S.sel!=null&&phNodes.some(n=>+n.dataset.slot===S.sel)?S.sel:+phNodes[0].dataset.slot);
+ sl.fx ||= {};
+ sl.fx[slot]=structuredClone(fxClipboard);
+ commit();renderMain();renderStrip();toast('Эффект вставлен');
+};
+if($('mob-fx-paste-clear'))$('mob-fx-paste-clear').onclick=()=>{fxClipboard=null;syncPick();toast('Эффект убран из буфера')};
 if($('b-add-paste'))$('b-add-paste').onclick=()=>{pasteElement();phonePanel('')};
 function syncActiveTextRole(){
  const layer=selectedTextLayer();
@@ -2751,7 +2765,7 @@ function syncActiveTextRole(){
  });
 }
 let lastMobPick=null;
-function syncPick(){syncShapes();$('b-align').hidden=!selectedTextLayer();$('b-copy').hidden=!S.pick||S.pick==='shade';$('b-paste').hidden=!elementClipboard;const sl=S.slides[S.cur],n=Object.keys(sl.hide||{}).length;$('b-hide').hidden=$('b-hideall').hidden=!S.pick;$('b-hideall').hidden=!S.pick||!!sl.shapes?.[S.pick];const hasWordField=!!frame.querySelector('.tb.pick [data-f]')||Array.from(frame.querySelectorAll('.tb')).some(b=>b.dataset.k===S.pick&&b.querySelector('[data-f]'));$('b-word').hidden=!hasWordField;const isHf=!!frame.querySelector('.hk[data-hf][data-k="'+CSS.escape(S.pick||'')+'"]');$('b-hf-edit').hidden=!isHf;const isImg=!!S.pick?.startsWith('img'),isShp=!!selectedShape();const imgContain=isImg?isPhotoContain(sl,Number(S.pick.slice(3))):false;if($('b-replace-photo'))$('b-replace-photo').hidden=!isImg;$('b-fx').hidden=!isImg;if($('b-fit')){$('b-fit').hidden=!isImg;$('b-fit').setAttribute('aria-pressed',String(imgContain));$('b-fit').textContent=imgContain?'Заполнить рамку':'Вписать целиком'}$('b-fullwidth').hidden=!isImg&&!isShp;$('b-fullwidth').textContent=isShp?'На весь экран':'Фото на всю ширину';$('b-xinv').hidden=!(S.pick&&/^x\d/.test(S.pick));$('b-unhide').hidden=!n;$('b-unhide').textContent=`Вернуть блоки (${n})`;const clipTxt=clipboardLabel();if($('mob-paste-label'))$('mob-paste-label').textContent=clipTxt;if($('b-add-paste')){$('b-add-paste').hidden=!elementClipboard;$('b-add-paste').textContent=clipTxt}const pq=$('phone-quick'),dock=$('phone-dock');if(pq){const tbEl=frame.querySelector('.tb[data-k="'+CSS.escape(S.pick||'')+'"]');const canEditTxt=!!tbEl?.querySelector('[data-f],[data-l]');const isTxtBlock=!!selectedTextLayer();const showQuick=!!S.pick;pq.hidden=!showQuick;if(dock)dock.hidden=showQuick;document.body.classList.toggle('has-pick',showQuick);if($('mob-paste-pill'))$('mob-paste-pill').hidden=!(!showQuick&&elementClipboard);if($('pq-replace'))$('pq-replace').hidden=!isImg;if($('pq-crop'))$('pq-crop').hidden=!isImg;$('pq-fx').hidden=!isImg;if($('pq-fit')){$('pq-fit').hidden=!isImg;$('pq-fit').setAttribute('aria-pressed',String(imgContain))}if($('pq-fullwidth'))$('pq-fullwidth').hidden=!isImg;if($('pq-edit-text'))$('pq-edit-text').hidden=!canEditTxt;$('pq-edit').hidden=!isHf;if($('pq-font'))$('pq-font').hidden=!isTxtBlock;if($('pq-size'))$('pq-size').hidden=!isTxtBlock;if($('pq-pairs'))$('pq-pairs').hidden=!isTxtBlock;$('pq-align').hidden=!isTxtBlock;$('pq-word').hidden=!hasWordField;$('pq-shape').hidden=!isShp;$('pq-copy').hidden=!S.pick||S.pick==='shade';$('pq-paste').hidden=!elementClipboard;if(showQuick&&lastMobPick!==S.pick){pq.scrollLeft=0;requestAnimationFrame(()=>{pq.scrollLeft=0})}lastMobPick=S.pick}const sb=$('sel-bar');if(sb)sb.hidden=!S.pick&&!elementClipboard;syncActiveTextRole();syncTextColorUI();syncOpacityUI();syncTopDone()}
+function syncPick(){syncShapes();$('b-align').hidden=!selectedTextLayer();$('b-copy').hidden=!S.pick||S.pick==='shade';$('b-paste').hidden=!elementClipboard;const sl=S.slides[S.cur],n=Object.keys(sl.hide||{}).length;$('b-hide').hidden=$('b-hideall').hidden=!S.pick;$('b-hideall').hidden=!S.pick||!!sl.shapes?.[S.pick];const hasWordField=!!frame.querySelector('.tb.pick [data-f]')||Array.from(frame.querySelectorAll('.tb')).some(b=>b.dataset.k===S.pick&&b.querySelector('[data-f]'));$('b-word').hidden=!hasWordField;const isHf=!!frame.querySelector('.hk[data-hf][data-k="'+CSS.escape(S.pick||'')+'"]');$('b-hf-edit').hidden=!isHf;const isImg=!!S.pick?.startsWith('img'),isShp=!!selectedShape();const imgContain=isImg?isPhotoContain(sl,Number(S.pick.slice(3))):false;if($('b-replace-photo'))$('b-replace-photo').hidden=!isImg;$('b-fx').hidden=!isImg;if($('b-fit')){$('b-fit').hidden=!isImg;$('b-fit').setAttribute('aria-pressed',String(imgContain));$('b-fit').textContent=imgContain?'Заполнить рамку':'Вписать целиком'}$('b-fullwidth').hidden=!isImg&&!isShp;$('b-fullwidth').textContent=isShp?'На весь экран':'Фото на всю ширину';$('b-xinv').hidden=!(S.pick&&/^x\d/.test(S.pick));$('b-unhide').hidden=!n;$('b-unhide').textContent=`Вернуть блоки (${n})`;const clipTxt=clipboardLabel();if($('mob-paste-label'))$('mob-paste-label').textContent=clipTxt;if($('b-add-paste')){$('b-add-paste').hidden=!elementClipboard;$('b-add-paste').textContent=clipTxt}const pq=$('phone-quick'),dock=$('phone-dock');if(pq){const tbEl=frame.querySelector('.tb[data-k="'+CSS.escape(S.pick||'')+'"]');const canEditTxt=!!tbEl?.querySelector('[data-f],[data-l]');const isTxtBlock=!!selectedTextLayer();const showQuick=!!S.pick;pq.hidden=!showQuick;if(dock)dock.hidden=showQuick;document.body.classList.toggle('has-pick',showQuick);if($('mob-paste-pill')){const mp=$('mob-paste-pill'),wasH=mp.hidden;mp.hidden=!elementClipboard;if(wasH!==mp.hidden&&mobileTools.matches)requestAnimationFrame(fit)}if($('mob-fx-paste-pill')){const fp=$('mob-fx-paste-pill'),wasH=fp.hidden,hasPh=!!frame.querySelector('.ph[data-slot]');fp.hidden=!(fxClipboard&&hasPh);if(wasH!==fp.hidden&&mobileTools.matches)requestAnimationFrame(fit)}if($('pq-replace'))$('pq-replace').hidden=!isImg;if($('pq-crop'))$('pq-crop').hidden=!isImg;$('pq-fx').hidden=!isImg;if($('pq-fit')){$('pq-fit').hidden=!isImg;$('pq-fit').setAttribute('aria-pressed',String(imgContain))}if($('pq-fullwidth'))$('pq-fullwidth').hidden=!isImg;if($('pq-edit-text'))$('pq-edit-text').hidden=!canEditTxt;$('pq-edit').hidden=!isHf;if($('pq-font'))$('pq-font').hidden=!isTxtBlock;if($('pq-size'))$('pq-size').hidden=!isTxtBlock;if($('pq-pairs'))$('pq-pairs').hidden=!isTxtBlock;$('pq-align').hidden=!isTxtBlock;$('pq-word').hidden=!hasWordField;$('pq-shape').hidden=!isShp;$('pq-copy').hidden=!S.pick||S.pick==='shade';$('pq-paste').hidden=!elementClipboard;if(showQuick&&lastMobPick!==S.pick){pq.scrollLeft=0;requestAnimationFrame(()=>{pq.scrollLeft=0})}lastMobPick=S.pick}const sb=$('sel-bar');if(sb)sb.hidden=!S.pick&&!elementClipboard;syncActiveTextRole();syncTextColorUI();syncOpacityUI();syncTopDone()}
 function hideEl(all){const k=S.pick;if(!k)return;commit();
  if(S.slides[S.cur].shapes?.[k]){
   delete S.slides[S.cur].shapes[k];S.pick=null;commit();renderAll();return;
@@ -3429,7 +3443,7 @@ $('b-extract').onclick=async()=>{const sl=S.slides[S.cur];const s=S.sel??0;const
   const rLabel=S.prole==='text'?'Выбранный текст':CROLES.find(c=>c[0]===S.prole)[1];
   $('palnote').textContent=`Это главные цвета фото. Нажмите на любой – он станет цветом «${rLabel}». Другую роль выберите выше: Фон, Текст, Подписи, Линии или Выбранный текст.`}catch(_){toast('Не получилось разобрать фото')}};
 $('extract').onclick=e=>{const b=e.target.closest('button');if(!b)return;setColor(b.dataset.h)};
-$('b-inv').onclick=()=>{const c=S.col,o=c.ink;c.ink=c.bg;c.bg=o;if(!c.head||c.head===o)c.head=c.ink;if(c.acc===o)c.acc=c.ink;S.pal=-1;commit();syncPal();renderAll();toast('Фон и текст поменялись местами')};
+$('b-inv').onclick=()=>{if(dropper)setDropper(false);const c=S.col,o=c.ink;c.ink=c.bg;c.bg=o;if(!c.head||c.head===o||c.head.toLowerCase()===c.bg.toLowerCase())c.head=c.ink;if(c.acc===o)c.acc=c.ink;S.pal=-1;commit();syncPal();renderAll();toast('Фон и текст поменялись местами')};
 /* photos */
 function assign(pi){const sl=S.slides[S.cur];if(!sl.img.length)return toast('На этом макете нет фото');const s=S.sel??0;sl.img[s]=pi;sl.pos[s]={x:50,y:40};commit();renderMain();renderStrip()}
 $('photos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='b-up')return $('file').click();assign(+b.dataset.p)};
@@ -4141,7 +4155,7 @@ async function renderPNG(i,scale){
   /* Пропускаем только тяжелые UI-панели, сохраняя сам .app и его <style> с .sl/.el/.tb, а вместо 40 Google Fonts подключаем только 1–3 активных */
   c=await withTimeout(html2canvas(box.firstElementChild,{
    scale:effScale,backgroundColor:null,logging:false,useCORS:true,imageTimeout:6000,
-   ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('mob-credit')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
+   ignoreElements:el=>el.tagName!=='STYLE'&&(el.classList?.contains('side')||el.classList?.contains('top')||el.classList?.contains('phone-nav')||el.classList?.contains('mob-credit')||el.classList?.contains('phone-brand')||el.classList?.contains('editor-footer')||el.classList?.contains('note')||el.id==='strip'||el.id==='photos'||el.id==='frame'||el.id==='modal'||el.id==='preview-modal'||el.id==='live-crop-bar'||el.id==='mirror-options'||el.id==='toast'||el.id==='color-loupe'||el.id==='phone-dock'||el.id==='phone-quick'||el.id==='slide-actions'||el.id==='mob-paste-pill'||el.id==='mob-fx-paste-pill'||el.id==='glass-op-bar'||el.id==='phone-start-tip'),
    onclone:doc=>{
     doc.documentElement.style.cssText='overflow:visible!important;height:auto!important;background:transparent!important';
     doc.body.style.cssText='overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important';
@@ -4896,7 +4910,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  }
  .mob-paste-pill button{border:0;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;gap:6px}
  .mob-paste-pill svg{width:15px;height:15px;flex:none}
- #mob-paste-clear{color:inherit!important;opacity:.68;font-size:13px;padding:2px 6px}
+ #mob-paste-clear,#mob-fx-paste-clear{color:inherit!important;opacity:.68;font-size:13px;padding:2px 6px}
  body[data-panel]:not([data-panel=""]) .mob-paste-pill,body.drawer-open .mob-paste-pill,body.crop-open .mob-paste-pill{display:none!important}
  /* Чистый ползунок Прозрачности в стиле размеров текста и масштаба */
  .glass-op-bar:not([hidden]){
@@ -5028,6 +5042,20 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
  }
  body[data-panel=settings][data-section="Текстуры"] .texture-tile span{display:none!important}
  body[data-panel=settings][data-section="Текстуры"] .texture-tile img{width:100%;height:100%;border-radius:7px}
+ /* Компактная Палитра на мобилке: палитры и роли в 1 строку, чтобы Пипетка / Цвета из фото / Инверсия были сразу на экране */
+ body[data-panel=settings][data-section="Палитра"] #o-pal{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;padding-bottom:2px;
+ }
+ body[data-panel=settings][data-section="Палитра"] #o-pal::-webkit-scrollbar{display:none}
+ body[data-panel=settings][data-section="Палитра"] #o-pal .palb{flex:0 0 74px!important;width:74px!important}
+ body[data-panel=settings][data-section="Палитра"] #o-crole{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;margin-top:6px!important;
+ }
+ body[data-panel=settings][data-section="Палитра"] #o-crole::-webkit-scrollbar{display:none}
+ body[data-panel=settings][data-section="Палитра"] #o-crole .crole{flex:0 0 auto!important;min-height:34px!important}
+ body[data-panel=settings][data-section="Палитра"] #o-crole .phone-role{min-height:34px!important;padding:5px 10px!important;font-size:12px!important;white-space:nowrap}
+ body[data-panel=settings][data-section="Палитра"] #pal-tcol{margin-top:6px!important;padding-top:6px!important}
+ body[data-panel=settings][data-section="Палитра"] #palnote{display:none!important}
  /* Макет: 1 горизонтальная лента с мини-иконками + 1 строка утилит снизу */
  body[data-panel=layouts] #o-lay{
   display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;padding:0 0 8px!important;background:transparent!important;
