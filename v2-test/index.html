@@ -2741,7 +2741,7 @@ if($('pq-op'))$('pq-op').onclick=()=>{
  syncOpacityUI();syncTopDone();
  requestAnimationFrame(()=>{K=fit();showHandles()});
 };
-if($('mob-paste-go'))$('mob-paste-go').onclick=()=>{pasteElement()};
+if($('mob-paste-go'))$('mob-paste-go').onclick=()=>{if(pasteElement()){elementClipboard=null;syncPick()}};
 if($('mob-paste-clear'))$('mob-paste-clear').onclick=()=>{elementClipboard=null;syncPick();toast('Буфер очищен')};
 if($('mob-fx-paste-go'))$('mob-fx-paste-go').onclick=()=>{
  if(!fxClipboard)return;
@@ -2754,7 +2754,7 @@ if($('mob-fx-paste-go'))$('mob-fx-paste-go').onclick=()=>{
  commit();renderMain();renderStrip();toast('Эффект вставлен');
 };
 if($('mob-fx-paste-clear'))$('mob-fx-paste-clear').onclick=()=>{fxClipboard=null;syncPick();toast('Эффект убран из буфера')};
-if($('b-add-paste'))$('b-add-paste').onclick=()=>{pasteElement();phonePanel('')};
+if($('b-add-paste'))$('b-add-paste').onclick=()=>{if(pasteElement()){elementClipboard=null;syncPick()}phonePanel('')};
 function syncActiveTextRole(){
  const layer=selectedTextLayer();
  const role=!layer?'':(layer.dataset?.role==='head'?'head':(layer.dataset?.role==='cap'||layer.hasAttribute('data-caption')||layer.classList.contains('hk'))?'cap':'body');
