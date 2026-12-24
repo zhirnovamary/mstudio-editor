@@ -939,13 +939,27 @@ SYS.collage={
  n:'Коллаж',note:'12 колонок, нулевой интервал: кадры встык как контакт-лист, антиква и два темных слайда в ритме.',
  cols:12,rows:16,m:44,g:0,rule:'none',cover:1,
  theme:{bg:'#F7F6F3',ink:'#181715',mut:'#7D7973',acc:'#181715'},
- L:{...SYS.minimal.L}
+ L:{
+  cover:[{k:'img',s:0,c:[0,1],r:[0,.64]},{k:'cap',f:'cap1',c:[0,.5],r:[.66,.72]},{k:'h',c:[0,.92],r:[.72,1],v:1}],
+  frame:[{k:'img',s:0,c:[0,.58],r:[0,.8]},{k:'cap',f:'cap1',a:0,c:[0,.58]},{k:'h2',c:[.62,1],r:[0,.36]},{k:'t',c:[.62,1],r:[.44,1],v:1}],
+  frame2:[{k:'h2',c:[0,.75],r:[0,.22]},{k:'img',s:0,c:[0,1],r:[.26,.76]},{k:'t',c:[0,.84],r:[.8,1],v:1}],
+  pair:[{k:'img',s:0,c:[0,.5],r:[0,.68]},{k:'img',s:1,c:[.5,1],r:[0,.68]},{k:'cap',f:'cap1',a:0,c:[0,.5]},{k:'cap',f:'cap2',a:1,c:[.5,1]},{k:'h2',c:[0,.92],r:[.76,1],v:1}],
+  text:[{k:'cap',f:'cap1',c:[0,.5],r:[0,.08]},{k:'h',c:[0,1],r:[.14,.48]},{k:'t',c:[.25,1],r:[.56,1]}],
+  final:[{k:'h',c:[0,.92],r:[0,.36]},{k:'img',s:0,c:[0,.5],r:[.44,1]},{k:'t',c:[.56,1],r:[.44,1],v:1}]
+ }
 };
 SYS.archive={
  n:'Архив',note:'12 колонок: кинематографичные кадры на весь лист с приглушенным светом и моноширинными индексами.',
  cols:12,rows:16,m:44,g:12,rule:'none',cover:1,
  theme:{bg:'#151413',ink:'#F6F4EF',mut:'#D4CFC6',acc:'#F6F4EF'},
- L:{...SYS.minimal.L}
+ L:{
+  cover:[{k:'img',s:0,bleed:1},{k:'shade'},{k:'cap',f:'cap1',c:[0,.6],r:[0,.08],inv:1},{k:'h',c:[0,.92],r:[.6,1],v:1,inv:1}],
+  frame:[{k:'img',s:0,bleed:1},{k:'shade'},{k:'cap',f:'cap1',c:[0,.6],r:[0,.08],inv:1},{k:'h2',c:[0,.84],r:[.52,.74],v:1,inv:1},{k:'t',c:[0,.78],r:[.76,1],v:1,inv:1}],
+  frame2:[{k:'img',s:0,bleed:1},{k:'shade'},{k:'h2',c:[.08,.92],r:[.32,.64],al:'center',v:2,inv:1},{k:'t',c:[.14,.86],r:[.7,1],al:'center',v:1,inv:1}],
+  pair:[{k:'img',s:0,c:[0,.5],r:[0,.7]},{k:'img',s:1,c:[.5,1],r:[0,.7]},{k:'cap',f:'cap1',a:0,c:[0,.5]},{k:'cap',f:'cap2',a:1,c:[.5,1]},{k:'h2',c:[0,.84],r:[.78,1],v:1}],
+  text:[{k:'cap',f:'cap1',c:[0,.5],r:[0,.08]},{k:'h',c:[0,1],r:[.2,.54]},{k:'t',c:[0,.78],r:[.62,1]}],
+  final:[{k:'img',s:0,bleed:1},{k:'shade'},{k:'h',c:[.08,.92],r:[.3,.62],al:'center',v:2,inv:1},{k:'t',c:[.14,.86],r:[.66,.88],al:'center',inv:1}]
+ }
 };
 function buildPresetSlide(label,imgList,photoBoxes,xBlocks,opts={}){
  const img=[null,null,...imgList], pos=[null,null,...imgList.map(()=>({x:50,y:50}))];
@@ -3545,9 +3559,12 @@ $('slide-actions').onclick=e=>{const sl=S.slides[S.cur];let msg='';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let VARS=[];
-function makeVars(){const keys=shuffle(Object.keys(SYS).filter(k=>k!==S.sys&&k!=='blank')).slice(0,3),n=S.slides.length;
+function makeVars(){const pool=Object.keys(SYS).filter(k=>k!==S.sys&&k!=='blank');
+ const fresh=shuffle(pool.filter(k=>k==='collage'||k==='archive'));
+ const rest=shuffle(pool.filter(k=>k!=='collage'&&k!=='archive'));
+ const keys=(fresh.length?[fresh[0],...shuffle([...fresh.slice(1),...rest]).slice(0,2)]:rest.slice(0,3)),n=S.slides.length;
  const pals=shuffle(PAL.map((_,i)=>i).filter(i=>i!==S.pal));
- VARS=keys.map((k,j)=>{const s=SYS[k];const v={sys:k,cols:s.cols,rows:s.rows,m:Math.round(s.m*pick([.8,1,1.2])/2)*2,g:pick([s.g,Math.max(0,s.g-4),s.g+4]),rule:s.rule,mir:S.slides.map((_,i)=>i>0&&i<n-1&&Math.random()<.5)};
+ VARS=keys.map((k,j)=>{const s=SYS[k];const v={sys:k,cols:s.cols,rows:s.rows,m:Math.round(s.m*pick([.8,1,1.2])/2)*2,g:s.g===0?0:pick([s.g,Math.max(0,s.g-4),s.g+4]),rule:s.rule,mir:S.slides.map((_,i)=>i>0&&i<n-1&&Math.random()<.5)};
   if(S.varCol){v.pal=pals[j];v.col=Object.assign({},PAL[pals[j]])}return v})}
 function withVar(v,fn){const keep=S;S=JSON.parse(snap());const oc=S.cols,or=S.rows;Object.assign(S,{sys:v.sys,cols:v.cols,rows:v.rows,m:v.m,g:v.g,rule:v.rule});rescaleExtraBlocks(S.slides,oc,or,S.cols,S.rows);if(v.col){S.col=v.col;S.pal=v.pal}S.slides.forEach((sl,i)=>sl.mir=v.mir[i]);try{return fn()}finally{S=keep}}
 function openVars(){makeVars();const F=FMT[S.fmt],idx=[0,1,2].filter(i=>i<S.slides.length),k=140/F.w;
